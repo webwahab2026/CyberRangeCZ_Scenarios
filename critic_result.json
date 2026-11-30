@@ -1,0 +1,254 @@
+{
+  "coherence_score": 8,
+  "verdict": "needs_revision",
+  "access_review": {
+    "cloud_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Credentials and start instruction explicitly present in cloud_content."
+    },
+    "local_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Credentials and start instruction explicitly present in local_content."
+    },
+    "c1_status": "pass",
+    "c2_status": "pass"
+  },
+  "condition_review": [
+    {
+      "condition": "C3",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The flag '4443' corresponds to the C2 server port number in the ransom note.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The flag '/tmp/.crypt_agent' corresponds to the ransomware script name.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The flag '/var/exfil/victim/' corresponds to the remote destination in the ransomware script.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The flag requires reading the ransom note and identifying the port number.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The flag requires listing hidden files in the /tmp directory.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The flag requires analyzing the ransomware script to find the remote destination.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The content explicitly states that the trainee needs to identify the C2 server port number.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The content explicitly states that the trainee needs to identify the ransomware script.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The content explicitly states that the trainee needs to find the remote destination used for exfiltration.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The content does not expose the exact flag or make it trivially derivable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The content does not expose the exact flag or make it trivially derivable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The content does not expose the exact flag or make it trivially derivable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The solution provides step-by-step instructions and the final flag.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The solution provides step-by-step instructions and the final flag.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The solution provides step-by-step instructions and the final flag.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The final flag in the solution matches the answer.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The final flag in the solution matches the answer.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The final flag in the solution matches the answer.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "The hints follow the required hierarchy: conceptual, directional, and near-spoiler.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "The hints follow the required hierarchy: conceptual, directional, and near-spoiler.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "The hints follow the required hierarchy: conceptual, directional, and near-spoiler.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "C2 Server Communication Port Discovery",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command that matches the sandbox OS.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command that matches the sandbox OS.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command that matches the sandbox OS.",
+      "required_fix": ""
+    }
+  ],
+  "issues": [
+    {
+      "condition": "C7",
+      "severity": "minor",
+      "component": "solution",
+      "level": "C2 Server Communication Port Discovery",
+      "description": "The solution does not explicitly state the final flag type.",
+      "fix": "Explicitly state the type of the final flag in the solution."
+    },
+    {
+      "condition": "C7",
+      "severity": "minor",
+      "component": "solution",
+      "level": "Identification of the Ransomware Script",
+      "description": "The solution does not explicitly state the final flag type.",
+      "fix": "Explicitly state the type of the final flag in the solution."
+    },
+    {
+      "condition": "C7",
+      "severity": "minor",
+      "component": "solution",
+      "level": "Exfiltration Remote Destination",
+      "description": "The solution does not explicitly state the final flag type.",
+      "fix": "Explicitly state the type of the final flag in the solution."
+    }
+  ],
+  "flag_review": [
+    {
+      "level": "C2 Server Communication Port Discovery",
+      "current_flag": "4443",
+      "flag_type": "port number",
+      "verdict": "valid",
+      "sandbox_evidence": "The flag corresponds to the C2 server port number in the ransom note.",
+      "recommendation": ""
+    },
+    {
+      "level": "Identification of the Ransomware Script",
+      "current_flag": "/tmp/.crypt_agent",
+      "flag_type": "script name",
+      "verdict": "valid",
+      "sandbox_evidence": "The flag corresponds to the ransomware script name in the /tmp directory.",
+      "recommendation": ""
+    },
+    {
+      "level": "Exfiltration Remote Destination",
+      "current_flag": "/var/exfil/victim/",
+      "flag_type": "remote destination path",
+      "verdict": "valid",
+      "sandbox_evidence": "The flag corresponds to the remote destination in the ransomware script.",
+      "recommendation": ""
+    }
+  ],
+  "sandbox_review": {
+    "aligned": [],
+    "missing": [],
+    "gaps": []
+  },
+  "scenario_review": {
+    "attack_chain_coverage": "complete",
+    "technique_accuracy": "accurate",
+    "narrative_strength": "strong",
+    "difficulty_progression": "correct"
+  },
+  "summary": "The scenario design, training JSON, topology YAML, and provisioning files are well-aligned. The scenario requires minor adjustments to explicitly state the final flag type in the solutions. All flags are valid and correspond to real sandbox artifacts."
+}
