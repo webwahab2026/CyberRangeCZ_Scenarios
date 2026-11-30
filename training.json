@@ -1,0 +1,222 @@
+{
+  "title": "2026-11-30_Linux.Proxy.10_Incident_Response_cae",
+  "description": "You are an incident responder tasked with investigating a compromised Linux host infected with the Linux.Proxy.10 trojan. This trojan is designed to run a SOCKS5 proxy server on the infected device, allowing cybercriminals to remain anonymous online. Your mission is to identify the malicious activities, understand the infection vector, and gather evidence for further analysis.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify and analyze suspicious services and processes.",
+    "Investigate systemd timers and services for persistence mechanisms.",
+    "Examine network connections and communication patterns.",
+    "Gather evidence of malicious activities for further analysis."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised Linux host infected with the Linux.Proxy.10 trojan. This trojan is designed to run a SOCKS5 proxy server on the infected device, allowing cybercriminals to remain anonymous online. Your mission is to identify the malicious activities, understand the infection vector, and gather evidence for further analysis."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: victim\nUsername: cyrano\nPassword: cyrano\n\nEnter the word 'start' as the passkey to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: victim\nUsername: cyrano\nPassword: cyrano\n\nEnter the word 'start' as the passkey to proceed to the next level."
+    },
+    {
+      "title": "Suspicious Service Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "net-diag-harvest.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity of periodically collecting `/etc/passwd`, home directory listings, and sensitive files, then exfiltrating them to a C2 server.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nLook for any unfamiliar or suspicious service names.\n\n2. Check the status of suspicious services:\n```bash\nsystemctl status net-diag-harvest.service\n```\nThis will show you the details of the service, including the script it runs.\n\n3. Examine the script:\n```bash\ncat /usr/local/lib/.netd/harvester.sh\n```\nThis script is responsible for collecting sensitive information and sending it to the C2 server.\n\n4. Identify the service name:\nThe service name is `net-diag-harvest.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of suspicious services with `systemctl status <service>`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the script with `cat /usr/local/lib/.netd/harvester.sh`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [
+            "service_discovery"
+          ],
+          "cmd": "systemctl status net-diag-harvest.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status net-diag-harvest.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_examination",
+          "prereq_state": [
+            "service_status"
+          ],
+          "cmd": "cat /usr/local/lib/.netd/harvester.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/lib/.netd/harvester.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Communication Port Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "18902",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system for exfiltrating data to a C2 server. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Examine the service definition:\n```bash\nsystemctl cat net-diag-harvest.service\n```\nThis will show you the ExecStart line, which specifies the script launched by the service.\n\n2. Examine the script:\n```bash\ncat /usr/local/lib/.netd/harvester.sh\n```\nLook for the port number used in the `nc` command.\n\n3. Identify the port number:\nThe port number is `18902`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat net-diag-harvest.service` to examine the service definition.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for the port number in the `nc` command within the script.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the script with `cat /usr/local/lib/.netd/harvester.sh`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_definition",
+          "prereq_state": [],
+          "cmd": "systemctl cat net-diag-harvest.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat net-diag-harvest.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_examination",
+          "prereq_state": [
+            "service_definition"
+          ],
+          "cmd": "cat /usr/local/lib/.netd/harvester.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/lib/.netd/harvester.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Persistence Mechanism Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "net-diag-harvest.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the Credential Harvester Service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nLook for any unfamiliar or suspicious timer names.\n\n2. Examine the timer definition:\n```bash\nsystemctl cat net-diag-harvest.timer\n```\nThis will show you the details of the timer, including the service it triggers.\n\n3. Identify the timer name:\nThe timer name is `net-diag-harvest.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Examine the timer definition with `systemctl cat net-diag-harvest.timer`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for the service it triggers in the timer definition.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "list_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "examine_timer",
+          "prereq_state": [
+            "list_timers"
+          ],
+          "cmd": "systemctl cat net-diag-harvest.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat net-diag-harvest.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
