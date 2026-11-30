@@ -1,0 +1,237 @@
+{
+  "title": "2026-11-30_CrossRAT_Investigation_163",
+  "description": "You are an incident responder tasked with investigating a compromised host that may be infected with the CrossRAT malware. Your goal is to identify and analyze the suspicious activities, determine the extent of the compromise, and gather evidence for further investigation.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their associated ports.",
+    "Investigate systemd timers and services for unauthorized persistence mechanisms.",
+    "Analyze file transfer activities and their scheduling mechanisms."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised host that may be infected with the CrossRAT malware. Your goal is to identify and analyze the suspicious activities, determine the extent of the compromise, and gather evidence for further investigation."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "hmar6.jar.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including inactive ones.\n\n2. Filter for running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis will help you identify which services are currently active.\n\n3. Check service details:\n```bash\nsystemctl status hmar6.jar.service\n```\nThis command provides detailed information about the service, including its description, execution command, and status.\n\n4. Identify the suspicious service:\nBased on the output from the previous commands, you should notice a service named `hmar6.jar.service` that appears suspicious due to its unusual name and behavior.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Filter for running services using `systemctl list-units --type=service --state=running`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Check the status of suspicious services with `systemctl status <service>`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "running_services",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "service_details",
+          "prereq_state": [],
+          "cmd": "systemctl status hmar6.jar.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status hmar6.jar.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "2223",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the service configuration:\n```bash\nsystemctl cat hmar6.jar.service\n```\nThis command displays the configuration file for the service, which includes the port number.\n\n2. Inspect the service status:\n```bash\nsystemctl status hmar6.jar.service\n```\nThis provides additional details about the service, including the port it is listening on.\n\n3. Verify the port with network tools:\n```bash\nss -tulnp\n```\nThis command lists all listening ports and the associated processes, confirming the port used by the service.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat <service>` to inspect the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the service status with `systemctl status <service>`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Verify the port using `ss -tulnp`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat hmar6.jar.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat hmar6.jar.service",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status hmar6.jar.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status hmar6.jar.service",
+          "optional": false
+        },
+        {
+          "state_name": "port_verification",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Scheduling Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "lab-checkin.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that the suspicious data collection service automatically resumes after the system starts and continues to execute periodically. Determine which system component is responsible for scheduling this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command displays all systemd timers, which are responsible for scheduling services.\n\n2. Filter for active timers:\n```bash\nsystemctl list-unit-files --type=timer\n```\nThis helps identify which timers are currently active.\n\n3. Inspect the timer configuration:\n```bash\nsystemctl cat lab-checkin.timer\n```\nThis command shows the configuration of the timer, including its schedule and the service it triggers.\n\n4. Check the timer status:\n```bash\nsystemctl status lab-checkin.timer\n```\nThis provides detailed information about the timer, confirming its role in scheduling the suspicious service.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "List all timers using `systemctl list-timers --all`.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Filter for active timers with `systemctl list-unit-files --type=timer`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Inspect the timer configuration using `systemctl cat <timer>`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "list_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "filter_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-unit-files --type=timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-unit-files --type=timer",
+          "optional": false
+        },
+        {
+          "state_name": "timer_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat lab-checkin.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat lab-checkin.timer",
+          "optional": false
+        },
+        {
+          "state_name": "timer_status",
+          "prereq_state": [],
+          "cmd": "systemctl status lab-checkin.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status lab-checkin.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
