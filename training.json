@@ -1,0 +1,182 @@
+{
+  "title": "2026-11-30_Sednit_Xagent_Investigation_dc4",
+  "description": "You are an incident responder tasked with investigating a potential Sednit Xagent backdoor infection on a compromised Linux host. Your goal is to identify and analyze the malicious activities, understand the attack vector, and gather evidence for further remediation.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their behaviors.",
+    "Analyze network communication patterns.",
+    "Investigate lateral movement activities.",
+    "Gather evidence for incident reporting."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a potential Sednit Xagent backdoor infection on a compromised Linux host. Your goal is to identify and analyze the malicious activities, understand the attack vector, and gather evidence for further remediation."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bkd.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command lists all services, including inactive ones.\n\n2. Filter for active services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis command shows only the services that are currently running.\n\n3. Inspect the suspicious service:\nLook for any unfamiliar or suspicious service names. Pay attention to services with unusual descriptions or those that you do not recognize as part of the standard system configuration.\n\n4. Identify the suspicious service:\nBased on the output, identify the service that stands out as suspicious. This could be a service with an unusual name or one that you do not recognize as part of the standard system configuration.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `systemctl list-units --type=service --state=running` to filter for active services.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for services with unusual names or descriptions.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Inspect the suspicious service:\n```bash\nsystemctl cat bkd.service\n```\nThis command displays the configuration of the `bkd.service` service.\n\n2. Check the service status:\n```bash\nsystemctl status bkd.service\n```\nThis command provides information about the service, including its current status and any recent logs.\n\n3. Identify the port:\nLook for the `ExecStart` line in the service configuration. This line specifies the command launched by the service and often includes the port number as an argument.\n\n4. Verify the port:\n```bash\nss -tulnp\n```\nThis command lists all listening ports and the processes using them. Verify that the port identified in the service configuration is indeed listening.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat bkd.service` to inspect the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `systemctl status bkd.service` to check the service status.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for the `ExecStart` line in the service configuration to identify the port.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl cat bkd.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat bkd.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Lateral Movement Component",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "payload-transfer.service",
+      "answer_variable_name": null,
+      "content": "Investigate the compromised host to identify the component responsible for transferring files to another host.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command lists all services, including inactive ones.\n\n2. Filter for active services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis command shows only the services that are currently running.\n\n3. Inspect the suspicious service:\nLook for any unfamiliar or suspicious service names. Pay attention to services with unusual descriptions or those that you do not recognize as part of the standard system configuration.\n\n4. Identify the suspicious service:\nBased on the output, identify the service that stands out as suspicious. This could be a service with an unusual name or one that you do not recognize as part of the standard system configuration.\n\n5. Check network connections:\n```bash\nss -tnp\n```\nThis command lists all TCP connections and the processes using them. Look for any connections to other hosts that appear suspicious.\n\n6. Inspect the service configuration:\n```bash\nsystemctl cat payload-transfer.service\n```\nThis command displays the configuration of the `payload-transfer.service` service.\n\n7. Verify the service status:\n```bash\nsystemctl status payload-transfer.service\n```\nThis command provides information about the service, including its current status and any recent logs.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `systemctl list-units --type=service --state=running` to filter for active services.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Use `ss -tnp` to check network connections.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
