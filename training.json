@@ -1,0 +1,183 @@
+{
+  "title": "2026-12-01_Kinsing_Cryptominer_Investigation_462",
+  "description": "Security monitoring has detected unusual CPU usage and network activity on several Linux systems in your organization's network. Initial analysis suggests the presence of cryptocurrency mining malware. Your task is to investigate the compromised hosts, identify the malware's behavior, and determine how it was deployed and spread across the network.",
+  "prerequisites": [
+    "Basic knowledge of Linux command line.",
+    "Familiarity with systemd and service management.",
+    "Understanding of network protocols and ports."
+  ],
+  "outcomes": [
+    "Enumerate running services and processes to identify suspicious activities.",
+    "Investigate network connections and communication endpoints.",
+    "Analyze persistence mechanisms and lateral movement techniques.",
+    "Correlate findings to understand the malware's infection chain."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual CPU usage and network activity on several Linux systems in your organization's network. Initial analysis suggests the presence of cryptocurrency mining malware. Your task is to investigate the compromised hosts, identify the malware's behavior, and determine how it was deployed and spread across the network."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "Entry host: miner-host\nUsername: cyrano\nPassword: cyrano\nType 'start' to proceed to the next level.",
+      "local_content": "Entry host: miner-host\nUsername: cyrano\nPassword: cyrano\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "kinsing.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis command will display all currently running services. Look for any unfamiliar or suspicious service names.\n\n2. Check the status of the suspicious service:\n```bash\nsystemctl status kinsing.service\n```\nThis command provides detailed information about the service, including its description, execution command, and logs.\n\n3. Inspect the service unit file:\n```bash\nsystemctl cat kinsing.service\n```\nThis command displays the contents of the service unit file, which includes the path to the executable and other configuration details.\n\n4. Examine the process associated with the service:\n```bash\nps aux | grep kinsing\n```\nThis command shows the running processes related to the service, including CPU usage and other details.\n\n5. Identify the hidden flag:\nThe service name responsible for the suspicious activity is `kinsing.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --state=running` to list all running services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of the suspicious service with `systemctl status <service>`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Inspect the service unit file with `systemctl cat <service>`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "3333",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Inspect the service unit file:\n```bash\nsystemctl cat kinsing.service\n```\nThis command displays the contents of the service unit file, which includes the path to the executable and other configuration details.\n\n2. Examine the executable script:\n```bash\ncat /usr/local/sbin/kinsing\n```\nThis command shows the contents of the executable script, which includes the port number used for communication.\n\n3. Identify the hidden flag:\nThe network port associated with the communication is `3333`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat <service>` to inspect the service unit file.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Examine the executable script with `cat <script>`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for the port number in the script.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl cat kinsing.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat kinsing.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the status of the suspicious service:\n```bash\nsystemctl status kinsing.service\n```\nThis command provides detailed information about the service, including its description, execution command, and logs.\n\n2. Inspect the cron job file:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\nThis command searches for cron job entries that might be responsible for the persistence of the service.\n\n3. Examine the cron job file:\n```bash\ncat /etc/cron.d/sysupdate\n```\nThis command shows the contents of the cron job file, which includes the path to the executable and other configuration details.\n\n4. Identify the hidden flag:\nThe cron job file responsible for the persistence is `/etc/cron.d/sysupdate`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl status <service>` to check the status of the suspicious service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Search for cron job entries with `grep -Rni . /etc/cron.d/ 2>/dev/null`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the cron job file with `cat <cron-job-path>`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl status kinsing.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status kinsing.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
