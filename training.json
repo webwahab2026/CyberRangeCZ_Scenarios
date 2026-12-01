@@ -1,0 +1,230 @@
+{
+  "title": "2026-12-01_Mirai_Botnet_Investigation_fa6",
+  "description": "You are an incident responder tasked with investigating a compromised network that has been infected with the Mirai botnet variant known as Linux/Mirai-Hilix. This malware targets Realtek and Huawei routers using default credentials to gain access and employs various DDoS attack methods. Your goal is to identify and analyze the malicious activities on the infected hosts.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their behaviors.",
+    "Analyze network communication patterns.",
+    "Investigate persistence mechanisms.",
+    "Correlate findings to understand the botnet's operations."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised network that has been infected with the Mirai botnet variant known as Linux/Mirai-Hilix. This malware targets Realtek and Huawei routers using default credentials to gain access and employs various DDoS attack methods. Your goal is to identify and analyze the malicious activities on the infected hosts."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: bot1\nUsername: cyrano\nPassword: cyrano\n\nEnter 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: bot1\nUsername: cyrano\nPassword: cyrano\n\nEnter 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bot-beacon-Hilix.sh.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for sending beacon periodically to the C2 Server.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including those that are inactive or failed.\n\n2. Filter for active services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis will show you the services that are currently running.\n\n3. Inspect the suspicious service:\nLook for any services with unusual names or descriptions. For example, you might find a service named `bot-beacon-Hilix.sh.service`.\n\n4. Check the service details:\n```bash\nsystemctl cat bot-beacon-Hilix.sh.service\n```\nThis will display the service configuration file, which includes the `ExecStart` path.\n\n5. Identify the beacon service:\nThe service responsible for sending beacon periodically to the C2 Server is `bot-beacon-Hilix.sh.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-units --type=service --all` to list all services, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Filter the list to show only running services using `systemctl list-units --type=service --state=running`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Look for services with unusual names or descriptions. Use `systemctl cat <service>` to inspect the service details.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "filter_active_services",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_service",
+          "prereq_state": [],
+          "cmd": "systemctl cat bot-beacon-Hilix.sh.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat bot-beacon-Hilix.sh.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Identify the suspicious service:\nFrom the previous task, you identified the service `bot-beacon-Hilix.sh.service`.\n\n2. Inspect the service configuration:\n```bash\nsystemctl cat bot-beacon-Hilix.sh.service\n```\nThis will show you the `ExecStart` path, which is the script responsible for the beaconing activity.\n\n3. Examine the beacon script:\n```bash\ncat /usr/local/lib/.botcache/beacon.sh\n```\nThis script contains the details of the communication with the C2 server.\n\n4. Find the port number:\nLook for the `c2_port` variable in the beacon script. The port number is `80`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat <service>` to inspect the service configuration and find the `ExecStart` path.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Examine the beacon script located at `/usr/local/lib/.botcache/beacon.sh`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Look for the `c2_port` variable in the beacon script to find the communication port.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "inspect_service_config",
+          "prereq_state": [],
+          "cmd": "systemctl cat bot-beacon-Hilix.sh.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat bot-beacon-Hilix.sh.service",
+          "optional": false
+        },
+        {
+          "state_name": "examine_beacon_script",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/lib/.botcache/beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/lib/.botcache/beacon.sh",
+          "optional": false
+        },
+        {
+          "state_name": "find_port_number",
+          "prereq_state": [],
+          "cmd": "grep 'c2_port' /usr/local/lib/.botcache/beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep 'c2_port' /usr/local/lib/.botcache/beacon.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bot-beacon-Hilix.sh.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that the C2 beacon service automatically resumes after the system starts and continues to execute periodically. Determine which system component is responsible for scheduling this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will display all timers, including those that are inactive.\n\n2. Filter for active timers:\n```bash\nsystemctl list-timers --state=active\n```\nThis will show you the timers that are currently active.\n\n3. Inspect the suspicious timer:\nLook for any timers with unusual names or descriptions. For example, you might find a timer named `bot-beacon-Hilix.sh.timer`.\n\n4. Check the timer details:\n```bash\nsystemctl cat bot-beacon-Hilix.sh.timer\n```\nThis will display the timer configuration file, which includes the `OnCalendar` schedule.\n\n5. Identify the timer responsible for scheduling the beacon service:\nThe timer responsible for scheduling the C2 beacon service is `bot-beacon-Hilix.sh.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-timers --all` to list all timers, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Filter the list to show only active timers using `systemctl list-timers --state=active`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Look for timers with unusual names or descriptions. Use `systemctl cat <timer>` to inspect the timer details.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "list_all_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "filter_active_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --state=active",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --state=active",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_timer",
+          "prereq_state": [],
+          "cmd": "systemctl cat bot-beacon-Hilix.sh.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat bot-beacon-Hilix.sh.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
