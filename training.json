@@ -1,0 +1,229 @@
+{
+  "title": "2026-12-01_WHIRLPOOL_Malware_Investigation_cbc",
+  "description": "You are an incident responder tasked with investigating a compromised Linux system infected with the WHIRLPOOL malware. This malware is known to establish a reverse shell and communicate with a command and control (C2) server. Your mission is to identify the malicious activities, understand the infection vector, and gather evidence for further analysis.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their associated ports.",
+    "Investigate systemd timers and services for persistence mechanisms.",
+    "Discover and analyze suspicious files and their behavior."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised Linux system infected with the WHIRLPOOL malware. This malware is known to establish a reverse shell and communicate with a command and control (C2) server. Your mission is to identify the malicious activities, understand the infection vector, and gather evidence for further analysis."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: target\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level. This passkey is used to verify your readiness to begin the investigation.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: target\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level. This passkey is used to verify your readiness to begin the investigation."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "ssld.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will list all services, including inactive ones.\n\n2. Filter for running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis will help you identify which services are currently active.\n\n3. Check service details:\n```bash\nsystemctl status ssld.service\n```\nThis command provides detailed information about the `ssld.service`, including its description, execution command, and status.\n\n4. Identify the suspicious service:\nBased on the output from the previous commands, you will notice that the `ssld.service` is unusual and likely responsible for the suspicious activity.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Filter for running services using `systemctl list-units --type=service --state=running`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Check the details of the suspicious service with `systemctl status <service>`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "running_services",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "service_details",
+          "prereq_state": [],
+          "cmd": "systemctl status ssld.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status ssld.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine C2 Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the service configuration:\n```bash\nsystemctl cat ssld.service\n```\nThis command will display the configuration file for the `ssld.service`.\n\n2. Inspect the ExecStart line:\nLook for the `ExecStart` line in the configuration file. It specifies the command launched by the service, which includes the port number as an argument.\n\n3. Identify the port number:\nThe `ExecStart` line will show something like `/usr/bin/ncat -lk 4444 -c \"cat /var/log/local-inventory/inventory.log\"`. The port number here is `4444`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat <service>` to inspect the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for the `ExecStart` line in the configuration file to find the port number.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The port number is specified as an argument in the `ExecStart` command.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat ssld.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat ssld.service",
+          "optional": false
+        },
+        {
+          "state_name": "exec_start_line",
+          "prereq_state": [],
+          "cmd": "grep ExecStart /etc/systemd/system/ssld.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep ExecStart /etc/systemd/system/ssld.service",
+          "optional": false
+        },
+        {
+          "state_name": "port_identification",
+          "prereq_state": [],
+          "cmd": "systemctl status ssld.service | grep -oP 'ncat -lk \\K[0-9]+'",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status ssld.service | grep -oP 'ncat -lk \\K[0-9]+'",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Suspicious Timer",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "local-inventory.timer",
+      "answer_variable_name": null,
+      "content": "System information appears to be collected automatically without an authorized administrative purpose. Investigate the host and identify the service responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will list all timers, including inactive ones.\n\n2. Filter for active timers:\n```bash\nsystemctl list-timers --state=active\n```\nThis will help you identify which timers are currently active.\n\n3. Check timer details:\n```bash\nsystemctl status local-inventory.timer\n```\nThis command provides detailed information about the `local-inventory.timer`, including its description, execution command, and status.\n\n4. Identify the suspicious timer:\nBased on the output from the previous commands, you will notice that the `local-inventory.timer` is unusual and likely responsible for the automatic system information collection.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Filter for active timers using `systemctl list-timers --state=active`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Check the details of the suspicious timer with `systemctl status <timer>`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "timer_listing",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "active_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --state=active",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --state=active",
+          "optional": false
+        },
+        {
+          "state_name": "timer_details",
+          "prereq_state": [],
+          "cmd": "systemctl status local-inventory.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status local-inventory.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
