@@ -1,0 +1,17 @@
+---
+username: cyrano
+password: cyrano
+hosts_entries:
+- {ip: "192.168.50.5", name: "target"}
+- {ip: "192.168.40.5", name: "c2-server"}
+- {ip: "192.168.50.6", name: "next-target"}
+files_to_copy: []
+files_to_create:
+- name: xmrig.so
+  content: "xmrig.so\n"
+- name: 5923f20010cb7c1d59aab36ba41c84cd20c25c6e64aace65dc8243ea827b537b
+  content: "5923f20010cb7c1d59aab36ba41c84cd20c25c6e64aace65dc8243ea827b537b\n"
+- name: x86_64.so
+  content: "x86_64.so\n"
+packages_to_install:
+- openssh-server
