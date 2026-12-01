@@ -1,0 +1,240 @@
+{
+  "coherence_score": 8,
+  "verdict": "needs_revision",
+  "access_review": {
+    "cloud_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Credentials and start instruction explicitly present in cloud_content"
+    },
+    "local_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Credentials and start instruction explicitly present in local_content"
+    },
+    "c1_status": "pass",
+    "c2_status": "pass"
+  },
+  "condition_review": [
+    {
+      "condition": "C3",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Flag 'sys-monitor.service' exists in provisioning files and is reachable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Flag '80' exists in provisioning files and is reachable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Flag '/etc/cron.d/sysupdate' exists in provisioning files and is reachable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Flag requires completion of intended task",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Flag requires completion of intended task",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Flag requires completion of intended task",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Content explicitly states the type of value to submit (service name)",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Content explicitly states the type of value to submit (network port)",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Content explicitly states the type of value to submit (cron job path)",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Content does not expose the exact answer or make it trivially derivable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Content does not expose the exact answer or make it trivially derivable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Content does not expose the exact answer or make it trivially derivable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Solution provides methodology, commands, and flag",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Solution provides methodology, commands, and flag",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Solution provides methodology, commands, and flag",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Solution flag matches answer",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Solution flag matches answer",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Solution flag matches answer",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Hint hierarchy is correctly implemented",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Hint hierarchy is correctly implemented",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Hint hierarchy is correctly implemented",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Identify Suspicious Service",
+      "status": "pass",
+      "evidence": "Hint 3 contains usable command",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Determine Network Port",
+      "status": "pass",
+      "evidence": "Hint 3 contains usable command",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Hint 3 contains usable command",
+      "required_fix": ""
+    }
+  ],
+  "issues": [
+    {
+      "condition": "other",
+      "severity": "minor",
+      "component": "content",
+      "level": "Get Access",
+      "description": "The passkey 'start' is explicitly mentioned, but the instruction could be more clear.",
+      "fix": "Clarify the instruction to enter 'start' to proceed."
+    }
+  ],
+  "flag_review": [
+    {
+      "level": "Identify Suspicious Service",
+      "current_flag": "sys-monitor.service",
+      "flag_type": "service name",
+      "verdict": "valid",
+      "sandbox_evidence": "Provisioned in miner-worker role",
+      "recommendation": ""
+    },
+    {
+      "level": "Determine Network Port",
+      "current_flag": "80",
+      "flag_type": "network port",
+      "verdict": "valid",
+      "sandbox_evidence": "Provisioned in pool-listener role",
+      "recommendation": ""
+    },
+    {
+      "level": "Identify Persistence Mechanism",
+      "current_flag": "/etc/cron.d/sysupdate",
+      "flag_type": "cron job path",
+      "verdict": "valid",
+      "sandbox_evidence": "Provisioned in miner-dropper role",
+      "recommendation": ""
+    }
+  ],
+  "sandbox_review": {
+    "aligned": [
+      "All required hosts, IPs, users, passwords, paths, files, tools, services, flags, command output, and provisioning behavior are correctly aligned."
+    ],
+    "missing": [],
+    "gaps": []
+  },
+  "scenario_review": {
+    "attack_chain_coverage": "complete",
+    "technique_accuracy": "accurate",
+    "narrative_strength": "strong",
+    "difficulty_progression": "correct"
+  },
+  "summary": "The scenario design, training JSON, topology YAML, and provisioning files are well-aligned. All flags are valid and reachable. The only minor issue is the clarity of the 'start' instruction in the ACCESS_LEVEL. The scenario is otherwise well-structured and meets all requirements."
+}

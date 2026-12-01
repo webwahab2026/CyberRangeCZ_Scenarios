@@ -1,0 +1,241 @@
+{
+  "title": "2026-12-01_Cryptominer_Investigation_acc",
+  "description": "Security monitoring has detected unusual CPU usage and network activity on a Linux server. Your task is to investigate the compromised host, identify the cryptominer malware, and determine its behavior, persistence mechanisms, and any lateral movement attempts.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Enumerate running services and identify suspicious processes.",
+    "Investigate network communication and persistence mechanisms.",
+    "Analyze lateral movement attempts and initial compromise vectors."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual CPU usage and network activity on a Linux server. Your task is to investigate the compromised host, identify the cryptominer malware, and determine its behavior, persistence mechanisms, and any lateral movement attempts."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sys-monitor.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis command will display all running services. Look for any unfamiliar or suspicious service names.\n\n2. Check the status of the suspicious service:\n```bash\nsystemctl status sys-monitor.service\n```\nThis command will provide detailed information about the `sys-monitor.service`, including its description, execution command, and process status.\n\n3. Verify the process associated with the service:\n```bash\nps aux | grep sys-monitor\n```\nThis command will show the running processes related to the `sys-monitor.service`. Note the high CPU usage, which indicates suspicious activity.\n\n4. Identify the service name:\nThe service name responsible for the suspicious activity is `sys-monitor.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl` to list all running services and look for any unfamiliar names.\n```bash\nsystemctl list-units --type=service --state=running\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Check the status of the suspicious service to gather more information.\n```bash\nsystemctl status <service-name>\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Verify the process associated with the service using `ps aux` and filtering for the service name.\n```bash\nps aux | grep <service-name>\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "check_service_status",
+          "prereq_state": [
+            "identify_suspicious_service"
+          ],
+          "cmd": "systemctl status sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status sys-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "verify_process",
+          "prereq_state": [
+            "check_service_status"
+          ],
+          "cmd": "ps aux | grep sys-monitor",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux | grep sys-monitor",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Inspect the service configuration:\n```bash\nsystemctl cat sys-monitor.service\n```\nThis command will display the configuration file for the `sys-monitor.service`. Look for the `ExecStart` line, which specifies the path to the script launched by the service.\n\n2. Examine the script for the port number:\n```bash\ncat /usr/local/bin/sys-monitor\n```\nThis command will display the contents of the `sys-monitor` script. Look for the `PORT` variable, which indicates the network port used for communication.\n\n3. Identify the network port:\nThe network port associated with the communication is `80`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat` to inspect the service configuration and look for the `ExecStart` line.\n```bash\nsystemctl cat sys-monitor.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Examine the script specified in the `ExecStart` line to find the port number.\n```bash\ncat /usr/local/bin/sys-monitor\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Look for the `PORT` variable in the script to determine the network port.\n```bash\ngrep PORT /usr/local/bin/sys-monitor\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "inspect_service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat sys-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "examine_script",
+          "prereq_state": [
+            "inspect_service_configuration"
+          ],
+          "cmd": "cat /usr/local/bin/sys-monitor",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/bin/sys-monitor",
+          "optional": false
+        },
+        {
+          "state_name": "identify_network_port",
+          "prereq_state": [
+            "examine_script"
+          ],
+          "cmd": "grep PORT /usr/local/bin/sys-monitor",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep PORT /usr/local/bin/sys-monitor",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the status of the suspicious service:\n```bash\nsystemctl status sys-monitor.service\n```\nThis command will provide detailed information about the `sys-monitor.service`, including its description, execution command, and process status.\n\n2. Search for cron jobs that might be responsible for persistence:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\nThis command will search for cron jobs in the `/etc/cron.d/` directory. Look for any suspicious cron jobs that might be responsible for the persistence of the miner service.\n\n3. Examine the suspicious cron job:\n```bash\ncat /etc/cron.d/sysupdate\n```\nThis command will display the contents of the `sysupdate` cron job. Note the command that checks for and restarts the `sys-monitor.service` if it is not running.\n\n4. Identify the cron job path:\nThe cron job path responsible for the persistence of the miner service is `/etc/cron.d/sysupdate`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl status` to check the status of the suspicious service and look for any persistence mechanisms.\n```bash\nsystemctl status sys-monitor.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Search for cron jobs in the `/etc/cron.d/` directory that might be responsible for the persistence of the miner service.\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Examine the suspicious cron job to identify the command responsible for the persistence of the miner service.\n```bash\ncat /etc/cron.d/sysupdate\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "check_service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status sys-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "search_cron_jobs",
+          "prereq_state": [
+            "check_service_status"
+          ],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "examine_cron_job",
+          "prereq_state": [
+            "search_cron_jobs"
+          ],
+          "cmd": "cat /etc/cron.d/sysupdate",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/sysupdate",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
