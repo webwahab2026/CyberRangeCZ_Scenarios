@@ -1,0 +1,17 @@
+---
+username: cyrano
+password: cyrano
+hosts_entries:
+- {ip: "192.168.50.5", name: "target"}
+- {ip: "192.168.40.5", name: "c2-server"}
+- {ip: "192.168.50.6", name: "next-target"}
+files_to_copy: []
+files_to_create:
+- name: csrs.dll
+  content: "csrs.dll\n"
+- name: 6fb3fd8c2580c84314b14510944700144a9e31df
+  content: "6fb3fd8c2580c84314b14510944700144a9e31df\n"
+- name: jhuhugit.tmp
+  content: "jhuhugit.tmp\n"
+packages_to_install:
+- openssh-server
