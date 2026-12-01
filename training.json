@@ -1,0 +1,223 @@
+{
+  "title": "2026-12-01_BiBi-Linux_Wiper_Malware_Investigation_0f5",
+  "description": "Security monitoring systems have detected unusual activity on the workstation host in your network. Initial analysis suggests the presence of the BiBi-Linux wiper malware, known for deleting files and data on infected systems. Your task is to investigate the compromised workstation, identify the malware's activities, and determine how it was deployed and spread within the network.",
+  "prerequisites": [
+    "Basic knowledge of Linux command line.",
+    "Familiarity with systemd service management.",
+    "Understanding of network communication and security logs."
+  ],
+  "outcomes": [
+    "Enumerate and analyze running services to identify suspicious activities.",
+    "Investigate network communication to uncover unauthorized connections.",
+    "Examine system logs and artifacts to trace the malware's deployment and spread.",
+    "Understand the persistence mechanisms used by the malware."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring systems have detected unusual activity on the workstation host in your network. Initial analysis suggests the presence of the BiBi-Linux wiper malware, known for deleting files and data on infected systems. Your task is to investigate the compromised workstation, identify the malware's activities, and determine how it was deployed and spread within the network."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "SSH into the workstation host using the provided credentials.\n\nEntry Host: workstation\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "SSH into the workstation host using the provided credentials.\n\nEntry Host: workstation\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Suspicious Service Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "disk-maintenance.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity that enumerated, zeroed, and renamed the company files on the workstation.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including inactive ones.\n\n2. Filter for inactive services:\n```bash\nsystemctl list-units --type=service --state=inactive\n```\nLook for any services that are not commonly associated with standard system operations.\n\n3. Identify the suspicious service:\nPay attention to services with unusual names or descriptions. In this case, the service named `disk-maintenance.service` stands out as it is not a standard system service.\n\n4. Verify the service details:\n```bash\nsystemctl cat disk-maintenance.service\n```\nThis command will show the service configuration, confirming its suspicious nature.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl` commands to list all services, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for services with unusual names or descriptions that do not match standard system services.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The suspicious service is related to disk maintenance, which is not a typical system service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_filter",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=inactive",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=inactive",
+          "optional": false
+        },
+        {
+          "state_name": "service_verification",
+          "prereq_state": [],
+          "cmd": "systemctl cat disk-maintenance.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat disk-maintenance.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Communication Port Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the service configuration:\n```bash\nsystemctl cat disk-maintenance.service\n```\nThis will show the `ExecStart` line, which specifies the path to the script launched by the service.\n\n2. Inspect the script:\n```bash\ncat /usr/local/sbin/disk-maintenance\n```\nLook for the `C2_HOST` and `C2_PORT` variables within the script. The `C2_PORT` variable contains the port number used for communication.\n\n3. Verify the port:\n```bash\nss -tulnp | grep <port_number>\n```\nThis command will confirm that the port is actively listening.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat` to inspect the service configuration and identify the script path.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for `C2_PORT` within the script to find the communication port.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Use `ss -tulnp` to verify that the port is actively listening.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat disk-maintenance.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat disk-maintenance.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_inspection",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/sbin/disk-maintenance",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/sbin/disk-maintenance",
+          "optional": false
+        },
+        {
+          "state_name": "port_verification",
+          "prereq_state": [],
+          "cmd": "ss -tulnp | grep 4444",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp | grep 4444",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Persistence Mechanism Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "disk-maintenance.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the suspicious service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will display all timers, including inactive ones.\n\n2. Identify the relevant timer:\nLook for timers associated with the `disk-maintenance.service`. In this case, the timer named `disk-maintenance.timer` is responsible for triggering the service.\n\n3. Verify the timer details:\n```bash\nsystemctl cat disk-maintenance.timer\n```\nThis command will show the timer configuration, confirming its role in maintaining the service's persistence.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for timers associated with the `disk-maintenance.service`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Use `systemctl cat` to inspect the timer configuration and confirm its role in maintaining the service's persistence.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "timer_listing",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "timer_identification",
+          "prereq_state": [],
+          "cmd": "systemctl cat disk-maintenance.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat disk-maintenance.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
