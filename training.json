@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-01_Umbreon_Rootkit_Investigation_15f",
+  "description": "Investigate and mitigate the Umbreon rootkit on compromised Linux systems.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of nmap",
+    "Usage of metasploit",
+    "Password cracking techniques"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are a cybersecurity analyst tasked with investigating a compromised Linux network. The Umbreon rootkit has been detected on several systems, and your goal is to identify and mitigate the threat."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: attacker\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the local sandbox environment, use the following credentials:\n\nHostname: attacker\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Compromised Hosts",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "192.168.50.5",
+      "answer_variable_name": null,
+      "content": "The Umbreon rootkit targets Linux systems and can perform various malicious activities such as process hiding, network traffic manipulation, and system persistence. Your task is to identify the compromised hosts in the network.\n\nUse the provided tools to scan the network and identify any hosts that show signs of compromise. Submit the IP address of the compromised host.",
+      "solution": "To identify the compromised hosts, you can use tools like Nmap to scan the network for open ports and services. Look for any unusual or unexpected services running on the hosts.\n\nOnce you have identified the compromised hosts, note their IP addresses and proceed to the next level.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Conceptual Hint",
+          "content": "Understand that the Umbreon rootkit may hide its presence by manipulating system processes and network traffic.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Directional Hint",
+          "content": "Start by scanning the network for open ports and services using Nmap.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Near-Spoiler Hint",
+          "content": "Look for any unusual or unexpected services running on the hosts, particularly those that may indicate the presence of the Umbreon rootkit.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "scan_network",
+          "prereq_state": [],
+          "cmd": "nmap -sV 192.168.50.0/24",
+          "cmd_type": "bash-command",
+          "cmd_regex": "nmap -sV 192.168.50.0/24",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Analyze Rootkit Behavior",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 15,
+      "minimal_possible_solve_time": null,
+      "answer": "msfconsole",
+      "answer_variable_name": null,
+      "content": "Now that you have identified the compromised hosts, your task is to analyze the behavior of the Umbreon rootkit. The rootkit can hide its presence and manipulate system processes, making it difficult to detect and remove.\n\nUse the provided tools to analyze the rootkit's behavior and identify any indicators of compromise (IOCs). Submit the command used to interact with the rootkit.",
+      "solution": "To analyze the rootkit's behavior, you can use tools like Metasploit to interact with the rootkit and observe its actions. Look for any unusual or unexpected behavior, such as process hiding or network traffic manipulation.\n\nOnce you have identified the IOCs, note them and proceed to the next level.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Conceptual Hint",
+          "content": "Understand that the Umbreon rootkit may hide its presence by manipulating system processes and network traffic.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Directional Hint",
+          "content": "Use Metasploit to interact with the rootkit and observe its actions.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Near-Spoiler Hint",
+          "content": "Look for any unusual or unexpected behavior, such as process hiding or network traffic manipulation, which may indicate the presence of the Umbreon rootkit.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 15,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "analyze_rootkit",
+          "prereq_state": [],
+          "cmd": "msfconsole",
+          "cmd_type": "bash-command",
+          "cmd_regex": "msfconsole",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Mitigate the Threat",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "rootkit_rule.yar",
+      "answer_variable_name": null,
+      "content": "Based on your analysis, your task is to mitigate the threat posed by the Umbreon rootkit. The rootkit can perform various malicious activities, and it is important to remove it from the compromised hosts.\n\nUse the provided tools to remove the rootkit and ensure that the hosts are no longer compromised. Submit the filename of the YARA rule used to detect the rootkit.",
+      "solution": "To mitigate the threat, you can use tools like YARA to create custom rules for detecting and removing the rootkit. Once you have created the rules, use them to scan the compromised hosts and remove the rootkit.\n\nOnce you have removed the rootkit, verify that the hosts are no longer compromised and proceed to the next level.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Conceptual Hint",
+          "content": "Understand that creating custom YARA rules can help detect and remove the Umbreon rootkit.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Directional Hint",
+          "content": "Use YARA to create custom rules for detecting and removing the rootkit.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Near-Spoiler Hint",
+          "content": "Use the custom rules to scan the compromised hosts and remove the rootkit, ensuring that the hosts are no longer compromised.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 20,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "mitigate_threat",
+          "prereq_state": [],
+          "cmd": "yara -r rootkit_rule.yar /path/to/scan",
+          "cmd_type": "bash-command",
+          "cmd_regex": "yara -r rootkit_rule.yar /path/to/scan",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
