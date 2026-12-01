@@ -1,0 +1,215 @@
+{
+  "title": "2026-12-01_Cryptominer_Infection_Investigation_f8d",
+  "description": "You are an incident responder tasked with investigating a cryptominer infection on a Linux system. The malware, identified as XMRig, connects to a command and control (C2) server and performs cryptocurrency mining activities. Your goal is to investigate the infection, identify the malicious components, and contain the threat.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Enumerate running and inactive services to identify suspicious activities.",
+    "Investigate network communication to determine the C2 server connection.",
+    "Identify persistence mechanisms used by the malware.",
+    "Investigate lateral movement activities.",
+    "Determine the initial compromise vector."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a cryptominer infection on a Linux system. The malware, identified as XMRig, connects to a command and control (C2) server and performs cryptocurrency mining activities. Your goal is to investigate the infection, identify the malicious components, and contain the threat."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. Connect to the miner-host using SSH:\n   ```\n   ssh cyrano@miner-host\n   ```\n2. List all running and inactive services:\n   ```\n   systemctl list-units --type=service --all\n   ```\n3. Identify the suspicious service by looking for unfamiliar service names or high CPU usage:\n   ```\n   ps aux --sort=-%cpu | head -20\n   ```\n4. The suspicious service is named `qZB28SMvlS1byupesR2K9oJQ9MbM.service`. The final flag is `qZB28SMvlS1byupesR2K9oJQ9MbM.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `ps aux --sort=-%cpu | head -20` to identify the high CPU usage process.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for unfamiliar service names or misspellings of legitimate services.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "ps aux --sort=-%cpu | head -20",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux --sort=-%cpu | head -20",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "3333",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the status of the suspicious service identified in the previous task:\n   ```\n   systemctl status qZB28SMvlS1byupesR2K9oJQ9MbM.service\n   ```\n2. Inspect the service configuration to find the network port:\n   ```\n   systemctl cat qZB28SMvlS1byupesR2K9oJQ9MbM.service\n   ```\n3. The network port used for communication is `3333`. The final flag is `3333`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl status <service>` to check the status of the service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `systemctl cat <service>` to inspect the service configuration.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for the `ExecStart` parameter in the service configuration.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "determine_network_port",
+          "prereq_state": [],
+          "cmd": "systemctl status qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+          "optional": false
+        },
+        {
+          "state_name": "determine_network_port",
+          "prereq_state": [],
+          "cmd": "systemctl cat qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the status of the suspicious service identified in the previous tasks:\n   ```\n   systemctl status qZB28SMvlS1byupesR2K9oJQ9MbM.service\n   ```\n2. Look for any related timers or cron jobs that might be responsible for the persistence:\n   ```\n   systemctl list-timers --all\n   grep -Rni . /etc/cron.d/ 2>/dev/null\n   ```\n3. The cron job responsible for the persistence is located at `/etc/cron.d/sysupdate`. The final flag is `/etc/cron.d/sysupdate`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl status <service>` to check the status of the service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Use `grep -Rni . /etc/cron.d/ 2>/dev/null` to search for cron jobs.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_persistence_mechanism",
+          "prereq_state": [],
+          "cmd": "systemctl status qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status qZB28SMvlS1byupesR2K9oJQ9MbM.service",
+          "optional": false
+        },
+        {
+          "state_name": "identify_persistence_mechanism",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "identify_persistence_mechanism",
+          "prereq_state": [],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
