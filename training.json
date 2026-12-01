@@ -1,0 +1,230 @@
+{
+  "title": "2026-12-01_Linux_Coinminer_Investigation_eea",
+  "description": "Security monitoring has detected unusual CPU usage and network activity on a Linux host. Your task is to investigate the compromised system, identify the cryptominer malware, and determine how it operates. This scenario focuses on discovering the malware's behavior, communication methods, and persistence mechanisms.",
+  "prerequisites": [
+    "Basic knowledge of Linux commands and system administration.",
+    "Familiarity with common cryptominer behaviors and investigation techniques."
+  ],
+  "outcomes": [
+    "Enumerate running services and processes to identify suspicious activity.",
+    "Investigate network connections to determine communication with external servers.",
+    "Analyze system configurations to uncover persistence mechanisms.",
+    "Trace the malware's installation and lateral movement activities."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual CPU usage and network activity on a Linux host. Your task is to investigate the compromised system, identify the cryptominer malware, and determine how it operates. This scenario focuses on discovering the malware's behavior, communication methods, and persistence mechanisms."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "The compromised host is `miner-host` with IP address `192.168.50.5`. You have sudo privileges on this host. The pool server is `pool-server` with IP address `192.168.40.5`. Another host, `second-host` with IP address `192.168.50.6`, is also part of the investigation. Use the following credentials to access the sandbox environment:\n\nEntry Host: `miner-host`\nUsername: `cyrano`\nPassword: `cyrano`\n\nType the word `start` to proceed to the next level.",
+      "local_content": "The compromised host is `miner-host` with IP address `192.168.50.5`. You have sudo privileges on this host. The pool server is `pool-server` with IP address `192.168.40.5`. Another host, `second-host` with IP address `192.168.50.6`, is also part of the investigation. Use the following credentials to access the sandbox environment:\n\nEntry Host: `miner-host`\nUsername: `cyrano`\nPassword: `cyrano`\n\nType the word `start` to proceed to the next level."
+    },
+    {
+      "title": "Suspicious Miner Service Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sys-monitor.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all running and inactive services using:\n```bash\nsystemctl list-units --type=service --all\n```\n2. Check the status of all services to identify any unusual or unfamiliar services:\n```bash\nsystemctl list-unit-files --type=service\n```\n3. Sort processes by CPU usage to identify the high-CPU consumption process:\n```bash\nps aux --sort=-%cpu | head -20\n```\n4. Identify the service associated with the high-CPU consumption process. Look for services with unusual descriptions or startup behavior.\n5. The hidden flag is the name of the suspicious service.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl` commands to list all services and their statuses.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Sort processes by CPU usage to identify the high-CPU consumption process.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for services with unusual descriptions or startup behavior.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl list-unit-files --type=service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-unit-files --type=service",
+          "optional": false
+        },
+        {
+          "state_name": "process_sort",
+          "prereq_state": [],
+          "cmd": "ps aux --sort=-%cpu | head -20",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux --sort=-%cpu | head -20",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Communication with the Pool Server Discovery (Port)",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the status of the suspicious service identified in Task 1:\n```bash\nsystemctl status sys-monitor.service\n```\n2. Inspect the service configuration to find the network port:\n```bash\nsystemctl cat sys-monitor.service\n```\n3. Look for the `ExecStart` line in the service configuration, which specifies the path to the script launched by the miner service.\n4. Examine the script to find the port number used for communication:\n```bash\ncat /usr/local/sbin/sys-monitor\n```\n5. The hidden flag is the port number used for communication.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl status` to check the status of the suspicious service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Inspect the service configuration using `systemctl cat`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the script specified in the `ExecStart` line to find the port number.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status sys-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat sys-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_examination",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/sbin/sys-monitor",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/sbin/sys-monitor",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Persistence Discovery for Miner Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the status of the suspicious service to identify any related timers or cron jobs:\n```bash\nsystemctl status sys-monitor.service\n```\n2. Search for cron jobs that might be responsible for the persistence:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\n3. Examine the cron job file to confirm its role in maintaining the miner service:\n```bash\ncat /etc/cron.d/sysupdate\n```\n4. The hidden flag is the path to the cron job file.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl status` to check for related timers or cron jobs.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Search for cron jobs using `grep -Rni`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the cron job file to confirm its role in maintaining the miner service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status sys-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_search",
+          "prereq_state": [],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_examination",
+          "prereq_state": [],
+          "cmd": "cat /etc/cron.d/sysupdate",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/sysupdate",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
