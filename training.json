@@ -1,0 +1,213 @@
+{
+  "title": "2026-12-01_Mirai_Worm_Investigation_e8c",
+  "description": "You are an incident responder tasked with investigating a Mirai worm infection in your organization's network. The worm has compromised multiple Linux-based IoT devices, including IP cameras and routers. Your goal is to identify the extent of the infection, understand the worm's behavior, and gather evidence for further analysis.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify compromised hosts and the worm's propagation mechanism.",
+    "Analyze the worm's behavior, including its command and control (C2) communication and persistence mechanisms.",
+    "Gather evidence of the infection for further forensic analysis."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a Mirai worm infection in your organization's network. The worm has compromised multiple Linux-based IoT devices, including IP cameras and routers. Your goal is to identify the extent of the infection, understand the worm's behavior, and gather evidence for further analysis."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "SSH access is available to the entry host. Use the provided credentials to log in and begin your investigation.\n\nHostname: patient-zero\nUsername: cyrano\nPassword: cyrano\nIP Address: 192.168.90.5\n\nTo proceed with the investigation, type 'start' in the console to unlock the next level of the scenario.",
+      "local_content": "SSH access is available to the entry host. Use the provided credentials to log in and begin your investigation.\n\nHostname: patient-zero\nUsername: cyrano\nPassword: cyrano\nIP Address: 192.168.90.5\n\nTo proceed with the investigation, type 'start' in the console to unlock the next level of the scenario."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sysnet-monitor.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all running and inactive services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display a list of all services, including their state (running, inactive, etc.).\n\n2. Identify unfamiliar or suspicious services:\nLook for services with unusual names or descriptions. Pay particular attention to services that are running or enabled but do not correspond to known legitimate services.\n\n3. Inspect the suspicious service:\n```bash\nsystemctl status sysnet-monitor.service\n```\nThis command will provide detailed information about the service, including its description, execution command, and status.\n\n4. Examine the service unit file:\n```bash\nsystemctl cat sysnet-monitor.service\n```\nThis command will display the contents of the service unit file, which includes the path to the executable script and other configuration details.\n\n5. Identify the service name:\nFrom the service unit file, note the service name, which is `sysnet-monitor.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services and look for unfamiliar or suspicious entries.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Inspect the status of the suspicious service using `systemctl status <service>` to gather more information.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the service unit file with `systemctl cat <service>` to identify the service name and other configuration details.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl status sysnet-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status sysnet-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl cat sysnet-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat sysnet-monitor.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Communication Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "7777",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Inspect the suspicious service:\n```bash\nsystemctl cat sysnet-monitor.service\n```\nThis command will display the contents of the service unit file, which includes the path to the executable script.\n\n2. Examine the executable script:\n```bash\ncat /opt/.worm/beacon.sh\n```\nThis command will display the contents of the script, which includes the port number used for communication.\n\n3. Identify the communication port:\nLook for the `C2_PORT` variable in the script. The port number is `7777`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat <service>` to inspect the service unit file and identify the path to the executable script.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Examine the script with `cat <script>` to find the `C2_PORT` variable and determine the communication port.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for network-related configurations in the script that indicate the port used for communication.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl cat sysnet-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat sysnet-monitor.service",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "cat /opt/.worm/beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /opt/.worm/beacon.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sysnet-monitor.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the beaconing service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will display a list of all timers, including their state and the services they trigger.\n\n2. Identify the timer associated with the suspicious service:\nLook for a timer that triggers the `sysnet-monitor.service`. The timer name is `sysnet-monitor.timer`.\n\n3. Inspect the timer unit file:\n```bash\nsystemctl cat sysnet-monitor.timer\n```\nThis command will display the contents of the timer unit file, which includes the schedule and the service it triggers.\n\n4. Identify the timer name:\nFrom the timer unit file, note the timer name, which is `sysnet-monitor.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers and look for the one associated with the suspicious service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Inspect the timer unit file with `systemctl cat <timer>` to gather more information about its schedule and the service it triggers.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Identify the timer name from the unit file and note it as the hidden flag.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl cat sysnet-monitor.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat sysnet-monitor.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
