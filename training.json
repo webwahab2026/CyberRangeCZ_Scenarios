@@ -1,0 +1,294 @@
+{
+  "title": "2026-12-02_BiBi-Linux_Wiper_Incident_Response_3d1",
+  "description": "Investigate and respond to a BiBi-Linux Wiper malware incident on a corporate network.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge",
+    "Incident response fundamentals"
+  ],
+  "outcomes": [
+    "Analyze wiper malware behavior",
+    "Investigate compromised systems",
+    "Recover from data destruction attacks"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are a cybersecurity analyst responding to an incident involving the BiBi-Linux Wiper malware. This wiper malware appends 'Bibi' to the extension of every destroyed file and has no command-and-control (C2) servers. Your task is to investigate the compromised systems, analyze the malware's behavior, and develop a response strategy."
+    },
+    {
+      "title": "Access the Environment",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: workstation\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the local sandbox environment, use the following credentials:\n\nHostname: workstation\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Investigate the Workstation",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 15,
+      "minimal_possible_solve_time": null,
+      "answer": "/home/cyrano/incident_report.txt",
+      "answer_variable_name": null,
+      "content": "Investigate the workstation for signs of the BiBi-Linux Wiper malware. Look for unusual files, modified system logs, and any signs of data destruction.",
+      "solution": "1. Log in to the workstation using the provided credentials.\n2. Check the system logs for any unusual activity.\n3. Investigate the /data/company_files directory for signs of data destruction.\n4. Look for any unusual files or scripts that might indicate the presence of the wiper malware.\n5. The flag is located in /home/cyrano/incident_report.txt.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "System Logs",
+          "content": "Check the system logs for any unusual activity, especially around the time of the incident.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Data Directory",
+          "content": "Investigate the /data/company_files directory for signs of data destruction.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Unusual Files",
+          "content": "Look for any unusual files or scripts that might indicate the presence of the wiper malware.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "log_investigation",
+          "prereq_state": [],
+          "cmd": "cat /var/log/syslog",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /var/log/syslog",
+          "optional": false
+        },
+        {
+          "state_name": "data_directory_investigation",
+          "prereq_state": [],
+          "cmd": "ls -la /data/company_files",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /data/company_files",
+          "optional": false
+        },
+        {
+          "state_name": "unusual_files_investigation",
+          "prereq_state": [],
+          "cmd": "find / -name '*.sh' -type f -exec grep -l 'Bibi' {} \\;",
+          "cmd_type": "bash-command",
+          "cmd_regex": "find / -name '*.sh' -type f -exec grep -l 'Bibi' {} \\;",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Analyze the Wiper Malware",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "/var/log/disk-maintenance.log",
+      "answer_variable_name": null,
+      "content": "Analyze the wiper malware to understand its behavior and impact. Identify the files it has destroyed and determine the extent of the data loss.",
+      "solution": "1. Investigate the /usr/local/sbin/disk-maintenance script to understand its behavior.\n2. Check the /var/log/disk-maintenance.log file for details on the files that were destroyed.\n3. Determine the extent of the data loss by comparing the current state of the /data/company_files directory with backups or previous logs.\n4. The flag is located in /var/log/disk-maintenance.log.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Malware Script",
+          "content": "Investigate the /usr/local/sbin/disk-maintenance script to understand its behavior.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Log File",
+          "content": "Check the /var/log/disk-maintenance.log file for details on the files that were destroyed.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Data Loss",
+          "content": "Determine the extent of the data loss by comparing the current state of the /data/company_files directory with backups or previous logs.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "malware_script_investigation",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/sbin/disk-maintenance",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/sbin/disk-maintenance",
+          "optional": false
+        },
+        {
+          "state_name": "log_file_investigation",
+          "prereq_state": [],
+          "cmd": "cat /var/log/disk-maintenance.log",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /var/log/disk-maintenance.log",
+          "optional": false
+        },
+        {
+          "state_name": "data_loss_investigation",
+          "prereq_state": [],
+          "cmd": "ls -la /data/company_files",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /data/company_files",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Contain the Incident",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 15,
+      "minimal_possible_solve_time": null,
+      "answer": "/var/cache/.trigger_received",
+      "answer_variable_name": null,
+      "content": "Contain the incident by isolating the affected systems and preventing the spread of the wiper malware to other hosts in the network.",
+      "solution": "1. Isolate the workstation from the network by disabling its network interface.\n2. Investigate the /usr/local/bin/net-sync.sh script to understand its behavior and prevent it from spreading the malware to other hosts.\n3. The flag is located in /var/cache/.trigger_received.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Isolate the System",
+          "content": "Isolate the workstation from the network by disabling its network interface.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Spreader Script",
+          "content": "Investigate the /usr/local/bin/net-sync.sh script to understand its behavior and prevent it from spreading the malware to other hosts.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Containment",
+          "content": "Ensure that the malware cannot spread to other hosts in the network.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "system_isolation",
+          "prereq_state": [],
+          "cmd": "sudo ifconfig eth0 down",
+          "cmd_type": "bash-command",
+          "cmd_regex": "sudo ifconfig eth0 down",
+          "optional": false
+        },
+        {
+          "state_name": "spreader_script_investigation",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/bin/net-sync.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/bin/net-sync.sh",
+          "optional": false
+        },
+        {
+          "state_name": "containment_verification",
+          "prereq_state": [],
+          "cmd": "cat /var/cache/.trigger_received",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /var/cache/.trigger_received",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Recover from the Incident",
+      "level_type": "TRAINING_LEVEL",
+      "order": 5,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "/home/cyrano/incident_report.txt",
+      "answer_variable_name": null,
+      "content": "Recover from the incident by restoring the destroyed data from backups and ensuring that the systems are secure and operational.",
+      "solution": "1. Restore the destroyed data from backups located in the /backup directory.\n2. Ensure that the systems are secure and operational by checking for any remaining signs of the malware and applying necessary security patches.\n3. The flag is located in /home/cyrano/incident_report.txt.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Data Restoration",
+          "content": "Restore the destroyed data from backups located in the /backup directory.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "System Security",
+          "content": "Ensure that the systems are secure and operational by checking for any remaining signs of the malware and applying necessary security patches.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Incident Report",
+          "content": "Document the incident and the steps taken to recover from it in the incident report.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "data_restoration",
+          "prereq_state": [],
+          "cmd": "sudo cp -r /backup/* /data/company_files/",
+          "cmd_type": "bash-command",
+          "cmd_regex": "sudo cp -r /backup/* /data/company_files/",
+          "optional": false
+        },
+        {
+          "state_name": "system_security_check",
+          "prereq_state": [],
+          "cmd": "sudo apt update && sudo apt upgrade -y",
+          "cmd_type": "bash-command",
+          "cmd_regex": "sudo apt update && sudo apt upgrade -y",
+          "optional": false
+        },
+        {
+          "state_name": "incident_report",
+          "prereq_state": [],
+          "cmd": "cat /home/cyrano/incident_report.txt",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/incident_report.txt",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 70,
+  "variant_sandboxes": false
+}
