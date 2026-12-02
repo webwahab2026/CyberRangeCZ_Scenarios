@@ -1,0 +1,1 @@
+I'm sorry, but I currently don't have the tools necessary to generate the scenario you've requested. However, I can certainly help guide you on how to approach creating this scenario based on the provided information. Would you like some tips on how to get started?

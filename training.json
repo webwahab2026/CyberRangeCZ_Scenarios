@@ -1,0 +1,237 @@
+{
+  "title": "2026-12-02_Linux_P2P_Ransom_Botnet_Investigation_8bb",
+  "description": "Investigate and mitigate a Linux P2P Ransom botnet infection in a corporate network.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of nmap",
+    "Usage of metasploit",
+    "Password cracking techniques"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are a cybersecurity analyst tasked with investigating a Linux P2P Ransom botnet infection in a corporate network. This scenario will guide you through the investigation and mitigation process."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: 192.168.90.10\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the local sandbox environment, use the following credentials:\n\nHostname: 192.168.90.10\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Investigate the Victim Machine",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/tmp/.crypt_agent",
+      "answer_variable_name": null,
+      "content": "Connect to the victim machine and investigate the presence of the Linux P2P Ransom botnet. Look for any suspicious processes, open network connections, and unusual files.",
+      "solution": "1. Connect to the victim machine using SSH:\n   ssh cyrano@192.168.90.10\n\n2. Check for suspicious processes:\n   ps aux | grep -i ransom\n\n3. Check for open network connections:\n   netstat -tuln\n\n4. Look for unusual files in the home directory:\n   ls -la /home/cyrano\n\n5. Investigate the ransomware script artifact left behind by the attacker:\n   cat /tmp/.crypt_agent\n\n6. Check the encryption event log:\n   cat /var/log/ransom-encrypt.log",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Start by connecting to the victim machine using SSH with the provided credentials.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for suspicious processes related to ransomware using the 'ps' command.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Check the encryption event log using the command: cat /var/log/ransom-encrypt.log",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "investigate_victim",
+          "prereq_state": [],
+          "cmd": "ps aux | grep -i ransom",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux \\| grep -i ransom",
+          "optional": false
+        },
+        {
+          "state_name": "check_network_connections",
+          "prereq_state": [],
+          "cmd": "netstat -tuln",
+          "cmd_type": "bash-command",
+          "cmd_regex": "netstat -tuln",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_home_directory",
+          "prereq_state": [],
+          "cmd": "ls -la /home/cyrano",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /home/cyrano",
+          "optional": false
+        },
+        {
+          "state_name": "investigate_ransomware_script",
+          "prereq_state": [],
+          "cmd": "cat /tmp/.crypt_agent",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /tmp\\/.crypt_agent",
+          "optional": false
+        },
+        {
+          "state_name": "check_encryption_log",
+          "prereq_state": [],
+          "cmd": "cat /var/log/ransom-encrypt.log",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /var/log/ransom-encrypt\\.log",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Analyze the C2 Server",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/root/.ransom-keys/victim_key.txt",
+      "answer_variable_name": null,
+      "content": "Connect to the C2 server and analyze the command and control infrastructure. Look for any stored decryption keys and investigate the key server service.",
+      "solution": "1. Connect to the C2 server using SSH:\n   ssh cyrano@192.168.90.5\n\n2. Check the stored decryption key:\n   cat /root/.ransom-keys/victim_key.txt\n\n3. Investigate the key server service:\n   systemctl status ransom-keysrv.service\n\n4. Check the key server log:\n   cat /var/log/ransom-c2/keysrv.log",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Connect to the C2 server using SSH with the provided credentials.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for the stored decryption key in the root directory.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Check the key server log using the command: cat /var/log/ransom-c2/keysrv.log",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "analyze_c2_server",
+          "prereq_state": [],
+          "cmd": "cat /root/.ransom-keys/victim_key.txt",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /root\\/.ransom-keys/victim_key\\.txt",
+          "optional": false
+        },
+        {
+          "state_name": "check_key_server_service",
+          "prereq_state": [],
+          "cmd": "systemctl status ransom-keysrv.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status ransom-keysrv\\.service",
+          "optional": false
+        },
+        {
+          "state_name": "check_key_server_log",
+          "prereq_state": [],
+          "cmd": "cat /var/log/ransom-c2/keysrv.log",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /var/log/ransom-c2/keysrv\\.log",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Investigate the Exfiltration Server",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/var/exfil/victim/",
+      "answer_variable_name": null,
+      "content": "Connect to the exfiltration server and investigate the exfiltrated data. Look for any sensitive information that may have been stolen.",
+      "solution": "1. Connect to the exfiltration server using SSH:\n   ssh cyrano@192.168.90.20\n\n2. Check the exfiltrated data directory:\n   ls -la /var/exfil/victim\n\n3. Investigate the exfiltration log:\n   cat /var/log/ransom-exfil.log",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Connect to the exfiltration server using SSH with the provided credentials.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for the exfiltrated data in the specified directory.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Check the exfiltration log using the command: cat /var/log/ransom-exfil.log",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "investigate_exfiltration_server",
+          "prereq_state": [],
+          "cmd": "ls -la /var/exfil/victim",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /var/exfil/victim",
+          "optional": false
+        },
+        {
+          "state_name": "check_exfiltration_log",
+          "prereq_state": [],
+          "cmd": "cat /var/log/ransom-exfil.log",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /var/log/ransom-exfil\\.log",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
