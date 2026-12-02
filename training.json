@@ -1,0 +1,182 @@
+{
+  "title": "2026-12-02_BiBi-Linux_Wiper_Incident_Response_b80",
+  "description": "A destructive wiper malware named 'BiBi-Linux Wiper' has been detected on the corporate network. This malware appends the Israeli Prime Minister's nickname 'Bibi' to the extension of every destroyed file. The malware does not have a ransom note or command-and-control (C2) servers, indicating its sole purpose is data destruction. Your task is to investigate the incident, identify the affected systems, and determine the extent of the damage.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Investigate the presence of the BiBi-Linux Wiper malware on the workstation.",
+    "Identify the affected files and the extent of data destruction.",
+    "Determine the communication channels used by the malware.",
+    "Analyze the persistence mechanisms employed by the malware."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "A destructive wiper malware named 'BiBi-Linux Wiper' has been detected on the corporate network. This malware appends the Israeli Prime Minister's nickname 'Bibi' to the extension of every destroyed file. The malware does not have a ransom note or command-and-control (C2) servers, indicating its sole purpose is data destruction. Your task is to investigate the incident, identify the affected systems, and determine the extent of the damage."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: workstation\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: workstation\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "disk-maintenance.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity that enumerated, zeroed, and renamed the company files on the workstation.",
+      "solution": "1. List all running and inactive services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including those that are running, inactive, and failed.\n\n2. Identify the suspicious service:\nLook for services with unusual names or descriptions. Pay particular attention to services that might be related to disk maintenance or storage cleanup.\n\n3. Check the status of the suspicious service:\n```bash\nsystemctl status disk-maintenance.service\n```\nThis command will provide detailed information about the service, including its execution history and logs.\n\n4. Inspect the service configuration:\n```bash\nsystemctl cat disk-maintenance.service\n```\nThis command will display the service unit file, which contains the path to the executable and other configuration details.\n\n5. Examine the executable:\n```bash\ncat /usr/local/sbin/disk-maintenance\n```\nThis command will show the contents of the executable script, revealing its functionality and the extent of the damage it has caused.\n\n6. Identify the hidden flag:\nThe hidden flag is the name of the suspicious service. From the service configuration and executable, you can determine that the service name is `disk-maintenance.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services and look for any that seem unusual or related to disk maintenance.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of the suspicious service using `systemctl status <service>` to gather more information about its execution and logs.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Inspect the service configuration with `systemctl cat <service>` to find the path to the executable and other configuration details.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Suspicious Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. List all listening ports and processes:\n```bash\nss -tulnp\n```\nThis command will display all listening ports and the processes associated with them.\n\n2. Identify the suspicious port:\nLook for ports that are listening and associated with the suspicious service identified in the previous task. Pay particular attention to ports that are not part of standard services.\n\n3. Inspect the service configuration:\n```bash\nsystemctl cat disk-maintenance.service\n```\nThis command will display the service unit file, which contains the path to the executable and other configuration details.\n\n4. Examine the executable script:\n```bash\ncat /usr/local/sbin/disk-maintenance\n```\nThis command will show the contents of the executable script, revealing the port number used for communication with the external system.\n\n5. Identify the hidden flag:\nThe hidden flag is the port number used for communication. From the executable script, you can determine that the port number is `4444`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `ss -tulnp` to list all listening ports and processes, and look for any that seem unusual or related to the suspicious service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Inspect the service configuration with `systemctl cat <service>` to find the path to the executable and other configuration details.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the executable script with `cat <script>` to reveal the port number used for communication with the external system.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Suspicious Timer",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "disk-maintenance.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the disk-maintenance service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will display all timers, including those that are active and inactive.\n\n2. Identify the suspicious timer:\nLook for timers that are related to the disk-maintenance service. Pay particular attention to timers that might be responsible for recurring execution of the service.\n\n3. Check the status of the suspicious timer:\n```bash\nsystemctl status disk-maintenance.timer\n```\nThis command will provide detailed information about the timer, including its execution history and logs.\n\n4. Inspect the timer configuration:\n```bash\nsystemctl cat disk-maintenance.timer\n```\nThis command will display the timer unit file, which contains the configuration details for the timer.\n\n5. Identify the hidden flag:\nThe hidden flag is the name of the suspicious timer. From the timer configuration, you can determine that the timer name is `disk-maintenance.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers and look for any that seem unusual or related to the disk-maintenance service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of the suspicious timer using `systemctl status <timer>` to gather more information about its execution and logs.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Inspect the timer configuration with `systemctl cat <timer>` to find the configuration details for the timer.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
