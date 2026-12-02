@@ -1,0 +1,243 @@
+{
+  "title": "2026-12-02_Umbreon_Rootkit_Investigation_207",
+  "description": "Security monitoring has detected unusual activity on the victim host, potentially indicating the presence of the Umbreon rootkit. Your task is to investigate the compromised system, identify the rootkit's behavior, and determine how it maintains persistence and communicates with the attacker. The Umbreon rootkit is known to target Linux systems, manipulate system processes, and hide its presence.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Enumerate and analyze running services to identify suspicious activities.",
+    "Investigate systemd services and timers to uncover persistence mechanisms.",
+    "Analyze network connections and service configurations to determine communication endpoints.",
+    "Identify hidden privileged user accounts created by the attacker.",
+    "Trace the initial compromise by examining user activity logs and system artifacts."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual activity on the victim host, potentially indicating the presence of the Umbreon rootkit. Your task is to investigate the compromised system, identify the rootkit's behavior, and determine how it maintains persistence and communicates with the attacker. The Umbreon rootkit is known to target Linux systems, manipulate system processes, and hide its presence."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: victim\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nHostname: victim\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "strace.so.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity that periodically sends beacons to the attacker.",
+      "solution": "1. List all running and inactive services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including those that are inactive or failed.\n\n2. Identify suspicious services:\nLook for services with unusual names or descriptions. Pay particular attention to services that might be misspellings of legitimate services or have unfamiliar descriptions.\n\n3. Check the status of the suspicious service:\n```bash\nsystemctl status strace.so.service\n```\nThis command will provide detailed information about the service, including its execution command and logs.\n\n4. Inspect the service configuration:\n```bash\nsystemctl cat strace.so.service\n```\nThis command will display the service unit file, which contains the path to the script launched by the service.\n\n5. Examine the script to confirm its role in beaconing:\n```bash\ncat /home/cyrano/.kit_beacon.sh\n```\nThis script contains the logic for sending beacons to the attacker.\n\n6. Identify the service name responsible for the suspicious activity:\nThe service name is `strace.so.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "List all services",
+          "content": "Use `systemctl list-units --type=service --all` to enumerate all services on the system.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Check service status",
+          "content": "Use `systemctl status <service>` to inspect the details of a suspicious service. Look for services with unusual names or descriptions.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Inspect service configuration",
+          "content": "Use `systemctl cat <service>` to view the service unit file. Pay attention to the `ExecStart` line, which specifies the script launched by the service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [
+            "service_identification"
+          ],
+          "cmd": "systemctl status strace.so.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status strace.so.service",
+          "optional": false
+        },
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [
+            "service_status"
+          ],
+          "cmd": "systemctl cat strace.so.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat strace.so.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_examination",
+          "prereq_state": [
+            "service_configuration"
+          ],
+          "cmd": "cat /home/cyrano/.kit_beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/.kit_beacon.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Identify the suspicious service:\nFrom the previous task, we identified the service `strace.so.service` as suspicious.\n\n2. Inspect the service configuration:\n```bash\nsystemctl cat strace.so.service\n```\nThis command will display the service unit file, which contains the path to the script launched by the service.\n\n3. Examine the script to find the port number:\n```bash\ncat /home/cyrano/.kit_beacon.sh\n```\nThe script contains the logic for sending beacons to the attacker. Look for the `PORT` variable, which specifies the network port used for communication.\n\n4. Determine the network port:\nThe port number used for communication is `4444`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Inspect service configuration",
+          "content": "Use `systemctl cat <service>` to view the service unit file. Pay attention to the `ExecStart` line, which specifies the script launched by the service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Examine the script",
+          "content": "Use `cat <script>` to view the contents of the script. Look for the `PORT` variable, which specifies the network port used for communication.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Check network connections",
+          "content": "Use `ss -tulnp` to list all network connections and identify the port used by the suspicious service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl cat strace.so.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat strace.so.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_examination",
+          "prereq_state": [
+            "service_identification"
+          ],
+          "cmd": "cat /home/cyrano/.kit_beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/.kit_beacon.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/dbus-cleanup",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the beaconing service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the status of the suspicious service:\n```bash\nsystemctl status strace.so.service\n```\nThis command will provide detailed information about the service, including its execution command and logs.\n\n2. Identify the persistence mechanism:\nLook for cron jobs or systemd timers that ensure the service is restarted if it is terminated.\n\n3. Search for cron jobs:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\nThis command will search for cron jobs that might be responsible for restarting the service.\n\n4. Examine the cron job file:\n```bash\ncat /etc/cron.d/dbus-cleanup\n```\nThis file contains the cron job that ensures the beaconing service is restarted if it is terminated.\n\n5. Identify the cron job path:\nThe cron job path is `/etc/cron.d/dbus-cleanup`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Check service status",
+          "content": "Use `systemctl status <service>` to inspect the details of the suspicious service. Look for information about how the service is restarted.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Search for cron jobs",
+          "content": "Use `grep -Rni . /etc/cron.d/ 2>/dev/null` to search for cron jobs that might be responsible for restarting the service.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Examine the cron job file",
+          "content": "Use `cat <cron-job-path>` to view the contents of the cron job file. Look for commands that ensure the service is restarted if it is terminated.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status strace.so.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status strace.so.service",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_search",
+          "prereq_state": [
+            "service_status"
+          ],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_examination",
+          "prereq_state": [
+            "cron_job_search"
+          ],
+          "cmd": "cat /etc/cron.d/dbus-cleanup",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/dbus-cleanup",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
