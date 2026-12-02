@@ -1,0 +1,187 @@
+{
+  "title": "2026-12-02_Umbreon_Rootkit_Investigation_de0",
+  "description": "Investigate and mitigate the Umbreon Linux Rootkit in a compromised network environment.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Detection of rootkit infections",
+    "Analysis of rootkit behavior",
+    "Mitigation of rootkit persistence mechanisms"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are a cybersecurity analyst tasked with investigating a suspected rootkit infection on a Linux system. The Umbreon rootkit is known for its ability to hide its presence and provide backdoor access to attackers. Your goal is to detect, analyze, and mitigate this rootkit."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: attacker\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the local sandbox environment, use the following credentials:\n\nHostname: attacker\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Detect Rootkit Presence",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "rootkit library",
+      "answer_variable_name": null,
+      "content": "The Umbreon rootkit is known to hide its presence by modifying the `readdir` function in the system library. Investigate the system and identify the hidden rootkit library.\n\nThe rootkit library is located at `/lib/x86_64-linux-gnu/libsysmon.so.1`.",
+      "solution": "To detect the rootkit presence, you can use the `ldd` command to list shared libraries used by a program or the `ldconfig` command to verify the shared library cache.\n\n1. Run `ldd /bin/ls` to list shared libraries used by the `ls` command.\n2. Look for the `libsysmon.so.1` library in the output.\n3. Verify the presence of the library in the `/lib/x86_64-linux-gnu/` directory.\n\nThe rootkit library is located at `/lib/x86_64-linux-gnu/libsysmon.so.1`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use the `ldd` command to list shared libraries used by a program.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the `/lib/x86_64-linux-gnu/` directory for the presence of the `libsysmon.so.1` library.",
+          "hint_penalty": 1,
+          "order": 1
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "detect_rootkit",
+          "prereq_state": [],
+          "cmd": "ldd /bin/ls",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ldd /bin/ls",
+          "optional": false
+        },
+        {
+          "state_name": "verify_library",
+          "prereq_state": [],
+          "cmd": "ls -la /lib/x86_64-linux-gnu/",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /lib/x86_64-linux-gnu/",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Analyze Rootkit Behavior",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 15,
+      "minimal_possible_solve_time": null,
+      "answer": "backdoor port",
+      "answer_variable_name": null,
+      "content": "The Umbreon rootkit is known to provide backdoor access to the attacker. Investigate the system and identify the backdoor mechanism.\n\nThe rootkit creates a hidden user with the name `cyrano` and sets up a backdoor listener on port `1337`.",
+      "solution": "To analyze the rootkit behavior, you can use the `netstat` command to list open ports and the `ps` command to list running processes.\n\n1. Run `netstat -tuln` to list open ports.\n2. Look for the backdoor listener on port `1337`.\n3. Run `ps aux` to list running processes.\n4. Look for any suspicious processes related to the rootkit.\n\nThe rootkit creates a hidden user with the name `cyrano` and sets up a backdoor listener on port `1337`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use the `netstat` command to list open ports.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check for the backdoor listener on port `1337`.",
+          "hint_penalty": 1,
+          "order": 1
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "analyze_backdoor",
+          "prereq_state": [],
+          "cmd": "netstat -tuln",
+          "cmd_type": "bash-command",
+          "cmd_regex": "netstat -tuln",
+          "optional": false
+        },
+        {
+          "state_name": "analyze_processes",
+          "prereq_state": [],
+          "cmd": "ps aux",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Mitigate Rootkit Persistence",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "persistence file",
+      "answer_variable_name": null,
+      "content": "The Umbreon rootkit maintains persistence by modifying the `/etc/ld.so.preload` file. Investigate the system and remove the rootkit persistence mechanism.\n\nThe rootkit adds the library path `/lib/x86_64-linux-gnu/libsysmon.so.1` to the `/etc/ld.so.preload` file.",
+      "solution": "To mitigate the rootkit persistence, you can use the `sed` command to remove the rootkit library path from the `/etc/ld.so.preload` file.\n\n1. Run `sed -i '/libsysmon.so.1/d' /etc/ld.so.preload` to remove the rootkit library path.\n2. Verify the removal by running `cat /etc/ld.so.preload`.\n\nThe rootkit adds the library path `/lib/x86_64-linux-gnu/libsysmon.so.1` to the `/etc/ld.so.preload` file.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use the `sed` command to remove the rootkit library path from the `/etc/ld.so.preload` file.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Verify the removal by running `cat /etc/ld.so.preload`.",
+          "hint_penalty": 1,
+          "order": 1
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "mitigate_persistence",
+          "prereq_state": [],
+          "cmd": "sed -i '/libsysmon.so.1/d' /etc/ld.so.preload",
+          "cmd_type": "bash-command",
+          "cmd_regex": "sed -i '/libsysmon.so.1/d' /etc/ld.so.preload",
+          "optional": false
+        },
+        {
+          "state_name": "verify_removal",
+          "prereq_state": [],
+          "cmd": "cat /etc/ld.so.preload",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/ld.so.preload",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 45,
+  "variant_sandboxes": false
+}
