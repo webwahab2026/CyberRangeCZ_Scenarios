@@ -1,0 +1,259 @@
+{
+  "title": "2026-12-02_Umbreon_Rootkit_Investigation_631",
+  "description": "Investigate and mitigate the Umbreon rootkit infection on compromised Linux systems.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Detection of rootkit infections",
+    "Analysis of rootkit behavior",
+    "Mitigation of rootkit persistence mechanisms"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction to Umbreon Rootkit",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 5,
+      "minimal_possible_solve_time": null,
+      "content": "The Umbreon rootkit is a Pok\u00e9mon-themed Linux rootkit that targets both x86 and ARM systems. It is designed to hide its presence and provide backdoor access to the attacker. The rootkit uses various techniques to evade detection and maintain persistence on the infected system."
+    },
+    {
+      "title": "Access the Sandbox Environment",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHost: 192.168.50.5\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "To access the local sandbox environment, use the following credentials:\n\nHost: 192.168.50.5\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Detect Rootkit Infection",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "/lib/x86_64-linux-gnu/libsysmon.so.1",
+      "answer_variable_name": null,
+      "content": "Investigate the victim host for signs of the Umbreon rootkit infection. Look for unusual processes, hidden files, and suspicious network connections.",
+      "solution": "1. Log in to the victim host using the provided credentials.\n2. Check for unusual processes using the `ps aux` command.\n3. Look for hidden files in the `/lib/x86_64-linux-gnu/` directory.\n4. Check the `/etc/ld.so.preload` file for suspicious entries.\n5. The rootkit library file is `/lib/x86_64-linux-gnu/libsysmon.so.1`.\n6. Verify the rootkit has been removed by checking for unusual processes and hidden files.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Check the `/etc/ld.so.preload` file for suspicious entries.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for hidden files in the `/lib/x86_64-linux-gnu/` directory.",
+          "hint_penalty": 1,
+          "order": 1
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "check_processes",
+          "prereq_state": [],
+          "cmd": "ps aux",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux",
+          "optional": false
+        },
+        {
+          "state_name": "check_hidden_files",
+          "prereq_state": [],
+          "cmd": "ls -la /lib/x86_64-linux-gnu/",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /lib/x86_64-linux-gnu/",
+          "optional": false
+        },
+        {
+          "state_name": "check_ld_preload",
+          "prereq_state": [],
+          "cmd": "cat /etc/ld.so.preload",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/ld.so.preload",
+          "optional": false
+        },
+        {
+          "state_name": "verify_rootkit_removal",
+          "prereq_state": [],
+          "cmd": "ps aux && ls -la /lib/x86_64-linux-gnu/",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux && ls -la /lib/x86_64-linux-gnu/",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Analyze Rootkit Behavior",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "Analyze the behavior of the Umbreon rootkit. Investigate the rootkit's persistence mechanisms and its command and control (C2) capabilities.",
+      "solution": "1. Examine the rootkit library file `/lib/x86_64-linux-gnu/libsysmon.so.1`.\n2. Look for hidden configuration files in the `/etc/.kit_conf` directory.\n3. Check the `/etc/cron.d/dbus-cleanup` file for persistence mechanisms.\n4. Investigate the `/home/cyrano/.kit_beacon.sh` script for C2 capabilities.\n5. The rootkit's C2 server is listening on port 4444.\n6. Verify the C2 capabilities by checking the network connections.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Examine the rootkit library file `/lib/x86_64-linux-gnu/libsysmon.so.1`.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for hidden configuration files in the `/etc/.kit_conf` directory.",
+          "hint_penalty": 1,
+          "order": 1
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "examine_rootkit_library",
+          "prereq_state": [],
+          "cmd": "cat /lib/x86_64-linux-gnu/libsysmon.so.1",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /lib/x86_64-linux-gnu/libsysmon.so.1",
+          "optional": false
+        },
+        {
+          "state_name": "check_hidden_config_files",
+          "prereq_state": [],
+          "cmd": "ls -la /etc/.kit_conf",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /etc/.kit_conf",
+          "optional": false
+        },
+        {
+          "state_name": "check_persistence_mechanisms",
+          "prereq_state": [],
+          "cmd": "cat /etc/cron.d/dbus-cleanup",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/dbus-cleanup",
+          "optional": false
+        },
+        {
+          "state_name": "investigate_c2_capabilities",
+          "prereq_state": [],
+          "cmd": "cat /home/cyrano/.kit_beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/.kit_beacon.sh",
+          "optional": false
+        },
+        {
+          "state_name": "verify_c2_capabilities",
+          "prereq_state": [],
+          "cmd": "netstat -tuln",
+          "cmd_type": "bash-command",
+          "cmd_regex": "netstat -tuln",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Mitigate Rootkit Infection",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 20,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/ld.so.preload",
+      "answer_variable_name": null,
+      "content": "Mitigate the Umbreon rootkit infection. Remove the rootkit files, clean up persistence mechanisms, and ensure the system is secure.",
+      "solution": "1. Remove the rootkit library file `/lib/x86_64-linux-gnu/libsysmon.so.1`.\n2. Clean up the `/etc/ld.so.preload` file.\n3. Remove the hidden configuration files in the `/etc/.kit_conf` directory.\n4. Remove the cron job in `/etc/cron.d/dbus-cleanup`.\n5. Remove the C2 beacon script `/home/cyrano/.kit_beacon.sh`.\n6. Verify that the rootkit has been removed by checking for unusual processes and hidden files.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Remove the rootkit library file `/lib/x86_64-linux-gnu/libsysmon.so.1`.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Clean up the `/etc/ld.so.preload` file.",
+          "hint_penalty": 1,
+          "order": 1
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "remove_rootkit_library",
+          "prereq_state": [],
+          "cmd": "rm /lib/x86_64-linux-gnu/libsysmon.so.1",
+          "cmd_type": "bash-command",
+          "cmd_regex": "rm /lib/x86_64-linux-gnu/libsysmon.so.1",
+          "optional": false
+        },
+        {
+          "state_name": "clean_ld_preload",
+          "prereq_state": [],
+          "cmd": "truncate -s 0 /etc/ld.so.preload",
+          "cmd_type": "bash-command",
+          "cmd_regex": "truncate -s 0 /etc/ld.so.preload",
+          "optional": false
+        },
+        {
+          "state_name": "remove_hidden_config_files",
+          "prereq_state": [],
+          "cmd": "rm -rf /etc/.kit_conf",
+          "cmd_type": "bash-command",
+          "cmd_regex": "rm -rf /etc/.kit_conf",
+          "optional": false
+        },
+        {
+          "state_name": "remove_cron_job",
+          "prereq_state": [],
+          "cmd": "rm /etc/cron.d/dbus-cleanup",
+          "cmd_type": "bash-command",
+          "cmd_regex": "rm /etc/cron.d/dbus-cleanup",
+          "optional": false
+        },
+        {
+          "state_name": "remove_c2_beacon_script",
+          "prereq_state": [],
+          "cmd": "rm /home/cyrano/.kit_beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "rm /home/cyrano/.kit_beacon.sh",
+          "optional": false
+        },
+        {
+          "state_name": "verify_rootkit_removal",
+          "prereq_state": [],
+          "cmd": "ps aux && ls -la /lib/x86_64-linux-gnu/",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux && ls -la /lib/x86_64-linux-gnu/",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 65,
+  "variant_sandboxes": false
+}
