@@ -1,0 +1,230 @@
+{
+  "title": "2026-12-02_Sofacy_Fysbis_Backdoor_Investigation_c8b",
+  "description": "You are an incident responder investigating a compromised Linux host infected with the Sofacy Fysbis backdoor. Your task is to analyze the compromised system, identify the malicious activities, and gather evidence for further investigation.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their behavior.",
+    "Analyze network communication for signs of command and control (C2) activity.",
+    "Investigate persistence mechanisms used by the malware.",
+    "Discover lateral movement activities."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder investigating a compromised Linux host infected with the Sofacy Fysbis backdoor. Your task is to analyze the compromised system, identify the malicious activities, and gather evidence for further investigation."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\n- **Entry Host:** target\n- **Username:** cyrano\n- **Password:** cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\n- **Entry Host:** target\n- **Username:** cyrano\n- **Password:** cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "systemkernelservicedefender.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command lists all services, including inactive ones.\n\n2. Filter for running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis command shows only the services that are currently running.\n\n3. Inspect the suspicious service:\n```bash\nsystemctl status systemkernelservicedefender.service\n```\nThis command provides detailed information about the `systemkernelservicedefender.service`, including its description, execution command, and status.\n\n4. Check the service configuration:\n```bash\nsystemctl cat systemkernelservicedefender.service\n```\nThis command displays the service unit file, which contains the service definition and configuration.\n\n5. Identify the service responsible for the suspicious activity:\nFrom the service configuration, you can see that `systemkernelservicedefender.service` is responsible for the suspicious activity.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-units --type=service --all` to list all services, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Filter the list to show only running services using `systemctl list-units --type=service --state=running`.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Inspect the suspicious service using `systemctl status systemkernelservicedefender.service` and `systemctl cat systemkernelservicedefender.service`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_filtering",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "service_inspection",
+          "prereq_state": [],
+          "cmd": "systemctl status systemkernelservicedefender.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status systemkernelservicedefender.service",
+          "optional": false
+        },
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat systemkernelservicedefender.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat systemkernelservicedefender.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. List all listening ports:\n```bash\nss -tulnp\n```\nThis command lists all listening ports and the associated processes.\n\n2. Identify the port used by the suspicious service:\nFrom the output of the previous command, you can see that `systemkernelservicedefender.service` is listening on port 80.\n\n3. Verify the port configuration:\n```bash\nsystemctl cat systemkernelservicedefender.service\n```\nThis command shows the service unit file, which confirms that the service is configured to listen on port 80.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `ss -tulnp` to list all listening ports and the associated processes.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Identify the port used by the suspicious service from the output of the previous command.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Verify the port configuration using `systemctl cat systemkernelservicedefender.service`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "port_listing",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        },
+        {
+          "state_name": "port_identification",
+          "prereq_state": [],
+          "cmd": "systemctl cat systemkernelservicedefender.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat systemkernelservicedefender.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Data Collection Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "local-inventory.timer",
+      "answer_variable_name": null,
+      "content": "System information appears to be collected automatically without an authorized administrative purpose. Investigate the host and identify the service responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command lists all timers, including inactive ones.\n\n2. Identify the timer responsible for the data collection:\nFrom the output of the previous command, you can see that `local-inventory.timer` is responsible for periodically executing the `local-inventory.service`.\n\n3. Inspect the timer configuration:\n```bash\nsystemctl cat local-inventory.timer\n```\nThis command displays the timer unit file, which contains the timer definition and configuration.\n\n4. Inspect the service configuration:\n```bash\nsystemctl cat local-inventory.service\n```\nThis command displays the service unit file, which contains the service definition and configuration.\n\n5. Identify the service responsible for the data collection:\nFrom the service configuration, you can see that `local-inventory.service` is responsible for collecting system information.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-timers --all` to list all timers, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Identify the timer responsible for the data collection from the output of the previous command.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Inspect the timer and service configurations using `systemctl cat local-inventory.timer` and `systemctl cat local-inventory.service`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "timer_listing",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "timer_inspection",
+          "prereq_state": [],
+          "cmd": "systemctl cat local-inventory.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat local-inventory.timer",
+          "optional": false
+        },
+        {
+          "state_name": "service_inspection",
+          "prereq_state": [],
+          "cmd": "systemctl cat local-inventory.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat local-inventory.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
