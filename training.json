@@ -1,0 +1,182 @@
+{
+  "title": "2026-12-03_KrustyLoader_Investigation_20f",
+  "description": "You are an incident responder investigating a potential compromise involving the KrustyLoader malware. This Rust-based malware is known to download and execute a Sliver backdoor. Your task is to analyze the victim machine, identify the malicious activities, and gather evidence to understand the extent of the compromise.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their behaviors.",
+    "Analyze network communication patterns.",
+    "Investigate persistence mechanisms.",
+    "Reconstruct the initial compromise vector."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder investigating a potential compromise involving the KrustyLoader malware. This Rust-based malware is known to download and execute a Sliver backdoor. Your task is to analyze the victim machine, identify the malicious activities, and gather evidence to understand the extent of the compromise."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nHostname: victim\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level. The passkey is 'start'.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nHostname: victim\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level. The passkey is 'start'."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "session-mgr.timer",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity that periodically sends a message to a server.",
+      "solution": "1. List all running and inactive services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including those that are inactive or failed.\n\n2. Identify the suspicious service:\nLook for services with unusual names or descriptions. Pay particular attention to services that are not part of the standard system services.\n\n3. Check the status of the suspicious service:\n```bash\nsystemctl status session-mgr.timer\n```\nThis command will provide details about the service, including its execution history and any errors.\n\n4. Examine the service configuration:\n```bash\nsystemctl cat session-mgr.timer\n```\nThis command will display the configuration file for the service, which may contain clues about its behavior.\n\n5. Identify the service responsible for the suspicious activity:\nThe service name is `session-mgr.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for services with unusual names or descriptions.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Use `systemctl status <service>` to check the status of a suspicious service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "6060",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Examine the service configuration:\n```bash\nsystemctl cat session-mgr.timer\n```\nThis command will display the configuration file for the service.\n\n2. Identify the script executed by the service:\nLook for the `ExecStart` directive in the service configuration. This directive specifies the path to the script launched by the payload dropper service.\n\n3. Examine the script:\n```bash\ncat /tmp/.session/rat.sh\n```\nThis command will display the contents of the script, which may contain the port number used for communication.\n\n4. Identify the network port:\nThe port number is `6060`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat <service>` to examine the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for the `ExecStart` directive in the service configuration.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Use `cat <script>` to examine the script executed by the service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "determine_network_port",
+          "prereq_state": [],
+          "cmd": "systemctl cat session-mgr.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat session-mgr.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "session-mgr.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the RAT beaconing service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will display all timers, including those that are inactive or failed.\n\n2. Identify the timer responsible for the suspicious activity:\nLook for timers with unusual names or descriptions. Pay particular attention to timers that are not part of the standard system timers.\n\n3. Check the status of the suspicious timer:\n```bash\nsystemctl status session-mgr.timer\n```\nThis command will provide details about the timer, including its execution history and any errors.\n\n4. Examine the timer configuration:\n```bash\nsystemctl cat session-mgr.timer\n```\nThis command will display the configuration file for the timer, which may contain clues about its behavior.\n\n5. Identify the timer responsible for the suspicious activity:\nThe timer name is `session-mgr.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-timers --all` to list all timers.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for timers with unusual names or descriptions.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Use `systemctl status <timer>` to check the status of a suspicious timer.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_persistence_mechanism",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
