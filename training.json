@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-03_Mirai_Worm_Investigation_98c",
+  "description": "You are an incident responder tasked with investigating a Mirai worm infection in a Linux-based IoT network. The worm has compromised multiple hosts and established communication with a command and control (C2) server. Your goal is to identify the compromised hosts, understand the worm's behavior, and gather evidence for further analysis.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify compromised hosts and services.",
+    "Analyze worm behavior and communication patterns.",
+    "Gather evidence for further investigation."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a Mirai worm infection in a Linux-based IoT network. The worm has compromised multiple hosts and established communication with a command and control (C2) server. Your goal is to identify the compromised hosts, understand the worm's behavior, and gather evidence for further analysis."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: patient-zero\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: patient-zero\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sysnet-monitor.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. Access the patient-zero host:\n```bash\nssh cyrano@192.168.90.5\n```\n\n2. List all running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\n\n3. Identify the suspicious service:\nLook for a service with an unusual name or description. The suspicious service is likely named `sysnet-monitor.service`.\n\n4. Verify the suspicious service:\n```bash\nsystemctl status sysnet-monitor.service\n```\n\n5. The hidden flag is the name of the suspicious service:\n```bash\nsysnet-monitor.service\n```",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl` to list all running services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for a service with an unusual name or description.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The suspicious service is likely named `sysnet-monitor.service`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "7777",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Access the patient-zero host:\n```bash\nssh cyrano@192.168.90.5\n```\n\n2. Inspect the suspicious service configuration:\n```bash\nsystemctl cat sysnet-monitor.service\n```\n\n3. Identify the port number in the service configuration:\nLook for the `ExecStart` line in the service configuration. The port number is specified in the script path.\n\n4. The hidden flag is the port number:\n```bash\n7777\n```",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat` to inspect the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for the `ExecStart` line in the service configuration.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The port number is specified in the script path.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "port_identification",
+          "prereq_state": [],
+          "cmd": "systemctl cat sysnet-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat sysnet-monitor.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sysnet-monitor.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the beaconing service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Access the patient-zero host:\n```bash\nssh cyrano@192.168.90.5\n```\n\n2. List all timers:\n```bash\nsystemctl list-timers --all\n```\n\n3. Identify the timer responsible for the beaconing service:\nLook for a timer with a name related to the beaconing service. The timer is likely named `sysnet-monitor.timer`.\n\n4. Verify the timer configuration:\n```bash\nsystemctl cat sysnet-monitor.timer\n```\n\n5. The hidden flag is the name of the timer:\n```bash\nsysnet-monitor.timer\n```",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-timers` to list all timers.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for a timer with a name related to the beaconing service.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The timer is likely named `sysnet-monitor.timer`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "timer_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
