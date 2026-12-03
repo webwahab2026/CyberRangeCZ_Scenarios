@@ -1,0 +1,221 @@
+{
+  "title": "2026-12-03_Sofacy_Fysbis_Backdoor_Investigation_cd8",
+  "description": "Investigate a compromised host to identify and mitigate the presence of the Fysbis backdoor used by the Sofacy group.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of systemctl for service management",
+    "Network service investigation",
+    "File synchronization activity analysis"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "The Sofacy group, also known as APT29, has been identified as using a Linux trojan/backdoor named Fysbis. This malware is modular and includes both 32-bit and 64-bit versions of Executable and Linking Format (ELF) binaries. Fysbis can install itself on a victim system with or without root privileges and uses a rolling double-XOR algorithm to construct malware installation paths, filenames, and descriptions for a Linux root account.\n\nYour task is to investigate a compromised host to identify and mitigate the presence of the Fysbis backdoor. The investigation will involve discovering suspicious services, analyzing their behavior, and understanding the lateral movement capabilities of the malware."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: target\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level. Submit the passkey as a text flag.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: target\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level. Submit the passkey as a text flag."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "systemkernelservicedefender.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will list all services, including inactive ones.\n\n2. Filter for running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nThis will help you identify services that are currently active.\n\n3. Check service details:\n```bash\nsystemctl cat systemkernelservicedefender.service\n```\nThis command will display the configuration details of the suspicious service.\n\n4. Analyze the service configuration:\nLook for unusual descriptions, paths, or commands in the service configuration. The service name `systemkernelservicedefender.service` is suspicious and indicates potential malware activity.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "List all services",
+          "content": "Use `systemctl list-units --type=service --all` to see all services, including inactive ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Filter for running services",
+          "content": "Use `systemctl list-units --type=service --state=running` to identify active services.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Check service details",
+          "content": "Use `systemctl cat <service>` to inspect the configuration of a suspicious service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_filtering",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "service_details",
+          "prereq_state": [],
+          "cmd": "systemctl cat systemkernelservicedefender.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat systemkernelservicedefender.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the service configuration:\n```bash\nsystemctl cat systemkernelservicedefender.service\n```\nThis will show you the configuration details of the service.\n\n2. Identify the port in the ExecStart command:\nLook for the port number specified in the `ExecStart` command. The port number is `80`.\n\n3. Verify the port with network listeners:\n```bash\nss -tulnp\n```\nThis command will list all network listeners and confirm the port in use.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Check the service configuration",
+          "content": "Use `systemctl cat <service>` to inspect the configuration and find the port number.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Verify the port with network listeners",
+          "content": "Use `ss -tulnp` to confirm the port in use.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Look for the port in the ExecStart command",
+          "content": "The port number is specified in the `ExecStart` command of the service configuration.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat systemkernelservicedefender.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat systemkernelservicedefender.service",
+          "optional": false
+        },
+        {
+          "state_name": "port_verification",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify File Synchronization Component",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "payload-transfer.service",
+      "answer_variable_name": null,
+      "content": "Unusual file synchronization activity has been detected between systems in the environment. Investigate the compromised host to identify the component responsible for transferring files to another host.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis will help you identify all services, including those related to file synchronization.\n\n2. Check the service details:\n```bash\nsystemctl cat payload-transfer.service\n```\nThis command will display the configuration details of the suspicious service.\n\n3. Analyze the service configuration:\nLook for commands and paths related to file synchronization. The service `payload-transfer.service` is responsible for transferring files to `next-target`.\n\n4. Verify the service with network connections:\n```bash\nss -tnp\n```\nThis command will list all network connections and confirm the service's activity.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "List all services",
+          "content": "Use `systemctl list-units --type=service --all` to see all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Check the service details",
+          "content": "Use `systemctl cat <service>` to inspect the configuration of a suspicious service.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Verify the service with network connections",
+          "content": "Use `ss -tnp` to confirm the service's activity.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_listing",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_details",
+          "prereq_state": [],
+          "cmd": "systemctl cat payload-transfer.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat payload-transfer.service",
+          "optional": false
+        },
+        {
+          "state_name": "network_connections",
+          "prereq_state": [],
+          "cmd": "ss -tnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tnp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
