@@ -1,0 +1,221 @@
+{
+  "title": "2026-12-03_Umbreon_Linux_Rootkit_Investigation_cd9",
+  "description": "You are an incident responder tasked with investigating a compromised Linux system infected with the Umbreon Linux Rootkit. This rootkit is designed to hide its presence, manipulate system processes, and establish command and control (C2) communication. Your goal is to identify and analyze the rootkit's activities, including its persistence mechanisms, communication channels, and any lateral movement attempts.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their associated ports.",
+    "Analyze persistence mechanisms used by the rootkit.",
+    "Investigate lateral movement attempts and unauthorized file transfers."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised Linux system infected with the Umbreon Linux Rootkit. This rootkit is designed to hide its presence, manipulate system processes, and establish command and control (C2) communication. Your goal is to identify and analyze the rootkit's activities, including its persistence mechanisms, communication channels, and any lateral movement attempts."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: victim\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: victim\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Suspicious C2 Beaconing Service Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "espeon-shell.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity that periodically sends beacon to the attacker.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command lists all services, including inactive ones. Look for any unfamiliar or suspicious service names.\n\n2. Check the status of the suspicious service:\n```bash\nsystemctl status espeon-shell.service\n```\nThis command provides detailed information about the service, including its description, execution command, and status.\n\n3. Inspect the service configuration:\n```bash\nsystemctl cat espeon-shell.service\n```\nThis command displays the service unit file, which contains the service definition and execution details.\n\n4. Identify the suspicious service:\nThe service responsible for the suspicious activity is `espeon-shell.service`. This is the final flag.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services and look for any unfamiliar or suspicious service names.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of the suspicious service using `systemctl status <service-name>` to gather more information.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Inspect the service configuration with `systemctl cat <service-name>` to understand its execution details.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status espeon-shell.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status espeon-shell.service",
+          "optional": false
+        },
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat espeon-shell.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat espeon-shell.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Communication with the Attacker Host Discovery (Port)",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "4444",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Inspect the service configuration:\n```bash\nsystemctl cat espeon-shell.service\n```\nThis command displays the service unit file, which contains the service definition and execution details.\n\n2. Examine the beacon script:\n```bash\ncat /home/cyrano/.kit_beacon.sh\n```\nThis script contains the port number used for communication with the attacker host.\n\n3. Identify the communication port:\nThe port number used for communication is `4444`. This is the final flag.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat <service-name>` to inspect the service configuration and identify the beacon script.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Examine the beacon script with `cat <script-path>` to find the port number used for communication.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for the `PORT` variable in the beacon script to determine the communication port.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat espeon-shell.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat espeon-shell.service",
+          "optional": false
+        },
+        {
+          "state_name": "beacon_script",
+          "prereq_state": [],
+          "cmd": "cat /home/cyrano/.kit_beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/.kit_beacon.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Persistence Discovery for Beacon Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/dbus-cleanup",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the beaconing service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the service status:\n```bash\nsystemctl status espeon-shell.service\n```\nThis command provides information about the service, including its enabled status and restart behavior.\n\n2. Inspect the cron jobs:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\nThis command searches for cron jobs that might be responsible for restarting the service.\n\n3. Examine the cron job file:\n```bash\ncat /etc/cron.d/dbus-cleanup\n```\nThis file contains the cron job responsible for ensuring the beacon service is running.\n\n4. Identify the persistence mechanism:\nThe cron job file `/etc/cron.d/dbus-cleanup` is responsible for the persistence of the beacon service. This is the final flag.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl status <service-name>` to check the service status and look for restart behavior.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Search for cron jobs with `grep -Rni . /etc/cron.d/ 2>/dev/null` to identify any suspicious cron jobs.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the cron job file with `cat <cron-job-path>` to understand its purpose and behavior.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status espeon-shell.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status espeon-shell.service",
+          "optional": false
+        },
+        {
+          "state_name": "cron_jobs",
+          "prereq_state": [],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_file",
+          "prereq_state": [],
+          "cmd": "cat /etc/cron.d/dbus-cleanup",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/dbus-cleanup",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
