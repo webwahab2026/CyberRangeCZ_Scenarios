@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-03_Rhombus_Botnet_Investigation_3f3",
+  "description": "You are an incident responder tasked with investigating a suspected Rhombus botnet infection on a compromised Linux host. The Rhombus botnet is known to target VPS and IoT devices, acting as a dropper for additional malware payloads. Your goal is to identify and analyze the malicious activities associated with this botnet.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify suspicious services and their associated network communications.",
+    "Discover persistence mechanisms used by the botnet.",
+    "Analyze system logs to understand the botnet's behavior."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a suspected Rhombus botnet infection on a compromised Linux host. The Rhombus botnet is known to target VPS and IoT devices, acting as a dropper for additional malware payloads. Your goal is to identify and analyze the malicious activities associated with this botnet."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: bot1\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: bot1\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Suspicious C2 Beacon Service Discovery",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bot-beacon-RHOMBUS",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for sending beacon periodically to the C2 Server.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will display all services, including inactive ones.\n\n2. Filter for suspicious services:\nLook for services with unusual names or descriptions. Pay attention to services that might be related to network communication or system health monitoring.\n\n3. Check the status of suspicious services:\n```bash\nsystemctl status <service_name>\n```\nReplace `<service_name>` with the name of the suspicious service identified in the previous step.\n\n4. Identify the beacon service:\nThe beacon service is likely to have a name related to system health or network diagnostics. Look for services that are periodically activated.\n\n5. Verify the service's execution:\n```bash\nsystemctl cat <service_name>\n```\nThis command will show the service configuration, including the ExecStart command that launches the service.\n\n6. Discover the hidden flag:\nThe hidden flag is the name of the beacon service. For example, if the service name is `bot-beacon-RHOMBUS.service`, the hidden flag is `bot-beacon-RHOMBUS`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-units --type=service --all` to list all services and look for any that seem unusual or related to network communication.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Check the status of suspicious services using `systemctl status <service_name>` to see if they are periodically activated.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The beacon service is likely to have a name related to system health or network diagnostics. Look for services that are periodically activated.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "beacon_service_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "C2 Communication Discovery (Port)",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "2222",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Identify the beacon service:\nFrom Task 1, you should have identified the beacon service. The service name is likely to be related to system health or network diagnostics.\n\n2. Inspect the service configuration:\n```bash\nsystemctl cat <service_name>\n```\nReplace `<service_name>` with the name of the beacon service identified in the previous step. This command will display the service configuration, including the ExecStart command.\n\n3. Locate the beacon script:\nThe ExecStart command in the service configuration points to a script. Note the path to this script.\n\n4. Examine the beacon script:\n```bash\ncat /usr/local/lib/.botcache/beacon.sh\n```\nThis script contains the details of the communication with the C2 server.\n\n5. Identify the C2 port:\nLook for the `c2_port` variable in the beacon script. This variable specifies the port used for communication with the C2 server.\n\n6. Discover the hidden flag:\nThe hidden flag is the port number used for C2 communication. For example, if the port is `2222`, the hidden flag is `2222`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat <service_name>` to inspect the service configuration and identify the beacon script.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Examine the beacon script to find the `c2_port` variable, which specifies the port used for communication with the C2 server.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The port number is likely to be a standard or non-standard port. Look for any unusual ports in the beacon script.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "c2_port_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl cat bot-beacon-RHOMBUS.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat bot-beacon-RHOMBUS.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Persistence Discovery for C2 Beaconing Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bot-beacon-RHOMBUS.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that the C2 beacon service automatically resumes after the system starts and continues to execute periodically. Determine which system component is responsible for scheduling this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will display all timers, including inactive ones.\n\n2. Identify the timer associated with the beacon service:\nLook for timers with names related to the beacon service. The timer name is likely to be similar to the service name but with a `.timer` suffix.\n\n3. Inspect the timer configuration:\n```bash\nsystemctl cat <timer_name>\n```\nReplace `<timer_name>` with the name of the timer identified in the previous step.\n\n4. Verify the timer's execution:\nThe timer configuration will show the schedule and the service it activates. Ensure that it matches the beacon service identified in Task 1.\n\n5. Discover the hidden flag:\nThe hidden flag is the name of the timer. For example, if the timer name is `bot-beacon-RHOMBUS.timer`, the hidden flag is `bot-beacon-RHOMBUS.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-timers --all` to list all timers and look for any that seem related to the beacon service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Inspect the timer configuration using `systemctl cat <timer_name>` to verify that it activates the beacon service.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The timer name is likely to be similar to the service name but with a `.timer` suffix. Look for timers with names related to system health or network diagnostics.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "persistence_discovery",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
