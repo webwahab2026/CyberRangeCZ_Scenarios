@@ -1,0 +1,182 @@
+{
+  "title": "2026-12-03_Linux_P2P_Ransom_Botnet_Investigation_d46",
+  "description": "You are an incident responder tasked with investigating a Linux P2P Ransom botnet attack. The malware combines ransomware capabilities with botnet functionality, targeting Linux systems. It uses a peer-to-peer (P2P) network for communication and command and control (C2) purposes, making it resilient to traditional takedown methods. Your goal is to analyze the compromised system, identify the malware's behavior, and gather evidence for further investigation.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Investigate a compromised Linux system.",
+    "Identify malware artifacts and indicators of compromise (IOCs).",
+    "Analyze malware behavior and communication patterns.",
+    "Gather evidence for further investigation and response."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a Linux P2P Ransom botnet attack. The malware combines ransomware capabilities with botnet functionality, targeting Linux systems. It uses a peer-to-peer (P2P) network for communication and command and control (C2) purposes, making it resilient to traditional takedown methods. Your goal is to analyze the compromised system, identify the malware's behavior, and gather evidence for further investigation."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the victim machine, use the following credentials:\n\nEntry Host: victim\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the victim machine, use the following credentials:\n\nEntry Host: victim\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Ransomware Script",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/tmp/.crypt_agent",
+      "answer_variable_name": null,
+      "content": "The attacker left a ransomware script describing different steps performed by the ransomware malware. Identify this script.",
+      "solution": "1. Access the Victim Machine:\n```bash\nssh cyrano@192.168.90.10\n```\nEnter the password `cyrano` when prompted.\n\n2. Navigate to the /tmp Directory:\n```bash\ncd /tmp\n```\n\n3. List Hidden Files:\n```bash\nls -la\n```\nLook for any suspicious files, especially those with unusual names or permissions.\n\n4. Identify the Ransomware Script:\nThe script is likely named `.crypt_agent`. Verify its presence:\n```bash\nls -la .crypt_agent\n```\n\n5. Examine the Script:\n```bash\ncat .crypt_agent\n```\nReview the script to confirm it contains the ransomware functionality described in the task.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "The script is located in the `/tmp` directory. Use `ls -la` to list all files, including hidden ones.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "The script name starts with a dot (.). Look for files that match this pattern.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The script is named `.crypt_agent`. Use `cat .crypt_agent` to view its contents.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ls -la /tmp/.crypt_agent",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /tmp/.crypt_agent",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Exfiltration Destination",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "exfil-server:/var/exfil/victim/",
+      "answer_variable_name": null,
+      "content": "Analyze the script identified in the previous step to find the remote destination used to send files to the exfiltration server.",
+      "solution": "1. Access the Victim Machine:\n```bash\nssh cyrano@192.168.90.10\n```\nEnter the password `cyrano` when prompted.\n\n2. Navigate to the /tmp Directory:\n```bash\ncd /tmp\n```\n\n3. View the Ransomware Script:\n```bash\ncat .crypt_agent\n```\n\n4. Identify the Exfiltration Function:\nLook for the `_exfil` function in the script. This function contains the exfiltration logic.\n\n5. Extract the Exfiltration Destination:\nThe exfiltration destination is specified in the `rsync` command within the `_exfil` function. The destination is `exfil-server:/var/exfil/victim/`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "The exfiltration destination is specified in the `_exfil` function. Use `grep -n '_exfil' .crypt_agent` to locate this function.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "The destination is specified in the `rsync` command. Look for the `-e` option and the destination path.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The exfiltration destination is `exfil-server:/var/exfil/victim/`. This is where the files are sent.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "grep -n '_exfil' /tmp/.crypt_agent",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -n '_exfil' /tmp/.crypt_agent",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Targeted Directory",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/home/cyrano",
+      "answer_variable_name": null,
+      "content": "Analyze the script identified in the previous steps to find the directory targeted by the ransomware attack.",
+      "solution": "1. Access the Victim Machine:\n```bash\nssh cyrano@192.168.90.10\n```\nEnter the password `cyrano` when prompted.\n\n2. Navigate to the /tmp Directory:\n```bash\ncd /tmp\n```\n\n3. View the Ransomware Script:\n```bash\ncat .crypt_agent\n```\n\n4. Identify the Target Directory:\nLook for the `TARGET` variable in the script. This variable specifies the directory that the ransomware targets for encryption.\n\n5. Extract the Target Directory:\nThe target directory is specified as `/home/cyrano`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "The target directory is specified in the `TARGET` variable. Use `grep -n 'TARGET' .crypt_agent` to locate this variable.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "The target directory is `/home/cyrano`. This is where the ransomware encrypts files.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The target directory is specified in the script as `/home/cyrano`. This is the directory that the ransomware targets for encryption.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "grep -n 'TARGET' /tmp/.crypt_agent",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -n 'TARGET' /tmp/.crypt_agent",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
