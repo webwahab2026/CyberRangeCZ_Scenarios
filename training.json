@@ -1,0 +1,237 @@
+{
+  "title": "2026-12-03_Sofacy_Backdoor_Investigation_26d",
+  "description": "Investigate a compromised Linux host infected with the Fysbis backdoor used by the Sofacy group.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify and analyze malicious activities",
+    "Understand backdoor behavior",
+    "Gather evidence for incident response"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "The Sofacy group, also known as APT29, is a sophisticated cyber espionage group believed to be operating out of Russia. They are known for targeting government agencies, diplomatic organizations, and research institutions. One of their tools is the Fysbis malware, a modular Linux backdoor that can install itself with or without root privileges. It includes both 32-bit and 64-bit versions of ELF binaries and is capable of command and control (C2) communication.\n\nIn this scenario, you will investigate a compromised Linux host that appears to be infected with the Fysbis backdoor. Your goal is to identify and analyze the malicious activities, understand the backdoor's behavior, and gather evidence for further incident response actions."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "You have SSH access to the compromised host `target` with the following credentials:\n- Username: cyrano\n- Password: cyrano\n\nYou can use standard Linux commands and tools to investigate the system. Ensure you document your findings and preserve evidence for further analysis.\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "You have SSH access to the compromised host `target` with the following credentials:\n- Username: cyrano\n- Password: cyrano\n\nYou can use standard Linux commands and tools to investigate the system. Ensure you document your findings and preserve evidence for further analysis.\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "systemkernelservicedefender.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis will display a list of all services, including their status (active, inactive, etc.).\n\n2. Filter running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nLook for any services that appear suspicious or unfamiliar.\n\n3. Inspect service details:\n```bash\nsystemctl cat <service_name>\n```\nReplace `<service_name>` with the name of the suspicious service. Look for unusual descriptions, paths, or configurations.\n\n4. Check network listeners:\n```bash\nss -tulnp\n```\nThis will show you which ports are being listened on and the associated processes.\n\n5. Identify the suspicious service:\nBased on the information gathered, identify the service responsible for the suspicious activity. The hidden flag is the name of this service.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "List all services",
+          "content": "Start by listing all services to get an overview of what is running on the system.\n```bash\nsystemctl list-units --type=service --all\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Filter running services",
+          "content": "Narrow down the list to running services to focus your investigation.\n```bash\nsystemctl list-units --type=service --state=running\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Inspect service details",
+          "content": "For any suspicious service, use the following command to get more details.\n```bash\nsystemctl cat <service_name>\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "filter_running_services",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_service_details",
+          "prereq_state": [],
+          "cmd": "systemctl cat <service_name>",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat .+",
+          "optional": false
+        },
+        {
+          "state_name": "check_network_listeners",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Identify the suspicious service:\nFrom the previous task, you identified the suspicious service as `systemkernelservicedefender.service`.\n\n2. Inspect the service configuration:\n```bash\nsystemctl cat systemkernelservicedefender.service\n```\nLook for the `ExecStart` line, which specifies the command launched by the service. The port number is typically specified as an argument to this command.\n\n3. Check network listeners:\n```bash\nss -tulnp\n```\nThis will show you which ports are being listened on and the associated processes. Look for the port associated with the suspicious service.\n\n4. Determine the port number:\nBased on the information gathered, determine the network port associated with the suspicious service. The hidden flag is the port number.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Inspect the service configuration",
+          "content": "Use the following command to inspect the service configuration and look for the port number.\n```bash\nsystemctl cat systemkernelservicedefender.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Check network listeners",
+          "content": "Use the following command to list all network listeners and identify the port associated with the suspicious service.\n```bash\nss -tulnp\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Determine the port number",
+          "content": "Based on the information gathered, determine the network port associated with the suspicious service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "inspect_service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat systemkernelservicedefender.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat systemkernelservicedefender.service",
+          "optional": false
+        },
+        {
+          "state_name": "check_network_listeners",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify System Information Collection Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "local-inventory.service",
+      "answer_variable_name": null,
+      "content": "System information appears to be collected automatically without an authorized administrative purpose. Investigate the host and identify the service responsible for this activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis will display a list of all services, including their status (active, inactive, etc.).\n\n2. Filter running services:\n```bash\nsystemctl list-units --type=service --state=running\n```\nLook for any services that appear suspicious or unfamiliar.\n\n3. Inspect service details:\n```bash\nsystemctl cat <service_name>\n```\nReplace `<service_name>` with the name of the suspicious service. Look for unusual descriptions, paths, or configurations.\n\n4. Check logs:\n```bash\njournalctl -u <service_name>\n```\nLook for any entries that indicate system information collection.\n\n5. Identify the suspicious service:\nBased on the information gathered, identify the service responsible for the suspicious activity. The hidden flag is the name of this service.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "List all services",
+          "content": "Start by listing all services to get an overview of what is running on the system.\n```bash\nsystemctl list-units --type=service --all\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Filter running services",
+          "content": "Narrow down the list to running services to focus your investigation.\n```bash\nsystemctl list-units --type=service --state=running\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Inspect service details",
+          "content": "For any suspicious service, use the following command to get more details.\n```bash\nsystemctl cat <service_name>\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "list_all_services",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "filter_running_services",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --state=running",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --state=running",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_service_details",
+          "prereq_state": [],
+          "cmd": "systemctl cat <service_name>",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat .+",
+          "optional": false
+        },
+        {
+          "state_name": "check_logs",
+          "prereq_state": [],
+          "cmd": "journalctl -u <service_name>",
+          "cmd_type": "bash-command",
+          "cmd_regex": "journalctl -u .+",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
