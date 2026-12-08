@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-08_Linux_P2P_Ransom_Botnet_Investigation_a6a",
+  "description": "You are an incident responder tasked with investigating a Linux P2P Ransom botnet attack. The malware combines ransomware capabilities with botnet functionality, targeting Linux systems. It uses a peer-to-peer (P2P) network for communication and command and control (C2) purposes, making it resilient to traditional takedown methods. Your goal is to identify the attack vectors, understand the malware's behavior, and gather evidence for further analysis.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Identify the ransomware script left behind by the attacker.",
+    "Analyze the script to determine the exfiltration destination.",
+    "Investigate the targeted directory and encryption algorithm used by the ransomware."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a Linux P2P Ransom botnet attack. The malware combines ransomware capabilities with botnet functionality, targeting Linux systems. It uses a peer-to-peer (P2P) network for communication and command and control (C2) purposes, making it resilient to traditional takedown methods. Your goal is to identify the attack vectors, understand the malware's behavior, and gather evidence for further analysis."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "Connect to the victim machine using SSH:\n\n```bash\nssh cyrano@victim\n```\n\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "Connect to the victim machine using SSH:\n\n```bash\nssh cyrano@victim\n```\n\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Ransomware Script",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/tmp/.crypt_agent",
+      "answer_variable_name": null,
+      "content": "The attacker left a ransomware script describing different steps performed by the ransomware malware. Identify the path of this script.",
+      "solution": "1. Connect to the victim machine using SSH:\n   ```bash\n   ssh cyrano@victim\n   ```\n2. Navigate to the `/tmp` directory:\n   ```bash\n   cd /tmp\n   ```\n3. List the files in the directory to identify the ransomware script:\n   ```bash\n   ls -la\n   ```\n4. You should see a file named `.crypt_agent`. This is the ransomware script left behind by the attacker.\n5. The path of the ransomware script is `/tmp/.crypt_agent`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "The script is located in a common temporary directory. Try listing the files in `/tmp`.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "The script might be hidden. Use the `ls -la` command to list all files, including hidden ones.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The script name starts with a dot (`.`), indicating it is a hidden file. Look for files with unusual names in the `/tmp` directory.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ls -la /tmp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /tmp",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Analyze the Script for Exfiltration Destination",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "exfil-server:/var/exfil/victim/",
+      "answer_variable_name": null,
+      "content": "Analyze the script identified in the previous step to find the remote destination used to send files to the exfiltration server.",
+      "solution": "1. Connect to the victim machine using SSH:\n   ```bash\n   ssh cyrano@victim\n   ```\n2. Navigate to the `/tmp` directory:\n   ```bash\n   cd /tmp\n   ```\n3. View the contents of the ransomware script:\n   ```bash\n   cat .crypt_agent\n   ```\n4. Search for the `_exfil` function in the script:\n   ```bash\n   grep -n '_exfil' .crypt_agent\n   ```\n5. The `_exfil` function contains the command used to exfiltrate files. Look for the destination path:\n   ```bash\n   grep -n 'rsync' .crypt_agent\n   ```\n6. The exfiltration destination is `exfil-server:/var/exfil/victim/`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "The exfiltration destination is specified in the `_exfil` function. Search for this function in the script.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "The script uses the `rsync` command to exfiltrate files. Look for the destination path in the `rsync` command.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The destination path is specified after the `@` symbol in the `rsync` command.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "grep -n 'rsync' /tmp/.crypt_agent",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -n 'rsync' /tmp/.crypt_agent",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Targeted Directory",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/home/cyrano",
+      "answer_variable_name": null,
+      "content": "Analyze the script identified in the previous steps to find the directory targeted by the ransomware attack.",
+      "solution": "1. Connect to the victim machine using SSH:\n   ```bash\n   ssh cyrano@victim\n   ```\n2. Navigate to the `/tmp` directory:\n   ```bash\n   cd /tmp\n   ```\n3. View the contents of the ransomware script:\n   ```bash\n   cat .crypt_agent\n   ```\n4. Search for the `Target` variable in the script:\n   ```bash\n   grep -n 'Target' .crypt_agent\n   ```\n5. The `Target` variable specifies the directory targeted by the ransomware. The targeted directory is `/home/cyrano`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "The targeted directory is specified in the `Target` variable. Search for this variable in the script.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "The `Target` variable is used to define the directory that the ransomware will encrypt.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The targeted directory is the home directory of the user `cyrano`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "grep -n 'Target' /tmp/.crypt_agent",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -n 'Target' /tmp/.crypt_agent",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
