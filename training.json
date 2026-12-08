@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-08_Cryptominer_Investigation_90e",
+  "description": "Security monitoring has detected unusual CPU-intensive activity on the miner-host system. Your task is to investigate the compromised host, identify the cryptominer service, determine its communication with the pool server, and uncover its persistence mechanisms. Additionally, examine any lateral movement activities and the initial compromise vector.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of nmap",
+    "Usage of metasploit",
+    "Password cracking techniques"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual CPU-intensive activity on the miner-host system. Your task is to investigate the compromised host, identify the cryptominer service, determine its communication with the pool server, and uncover its persistence mechanisms. Additionally, examine any lateral movement activities and the initial compromise vector."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Cryptominer Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "sys-monitor.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. Connect to the miner-host using SSH:\n```bash\nssh cyrano@miner-host\n```\n2. List all running services:\n```bash\nsystemctl list-units --type=service --all\n```\n3. Identify the service with high CPU usage:\n```bash\nps aux --sort=-%cpu | head -20\n```\n4. Check the association between the process PID and the service:\n```bash\nsystemctl status <PID>\n```\n5. The service responsible for the suspicious activity is `sys-monitor.service`.\n\n6. Verify the service:\n```bash\nsystemctl status sys-monitor.service\n```\n7. The service is running and consuming significant CPU resources.\n\nThe final flag is `sys-monitor.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `ps aux --sort=-%cpu` to identify the process with the highest CPU usage.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Use `systemctl status <PID>` to check the association between the process PID and the service.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The service name is `sys-monitor.service`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_service",
+          "prereq_state": [],
+          "cmd": "systemctl status sys-monitor.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status sys-monitor.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Investigate the service configuration:\n```bash\nsystemctl cat sys-monitor.service\n```\n2. Inspect the script:\n```bash\ncd /usr/local/sbin/\ncat sys-monitor\n```\n3. The script contains the port number `80` for communication with the pool server.\n\nThe final flag is `80`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat sys-monitor.service` to inspect the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for the `ExecStart` field in the service configuration to identify the script path.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The port number is `80`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "determine_port",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/sbin/sys-monitor",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/sbin/sys-monitor",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check systemd service activation:\n```bash\nsystemctl status sys-monitor.service\n```\n2. Inspect cron jobs:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\n3. Identify the cron job responsible for restarting the service:\n```bash\ncat /etc/cron.d/sysupdate\n```\n4. The cron job `/etc/cron.d/sysupdate` is responsible for restarting the `sys-monitor.service`.\n\nThe final flag is `/etc/cron.d/sysupdate`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl status sys-monitor.service` to check for restart policies or timers.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Use `grep -Rni . /etc/cron.d/ 2>/dev/null` to list all cron jobs.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The cron job path is `/etc/cron.d/sysupdate`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_persistence",
+          "prereq_state": [],
+          "cmd": "cat /etc/cron.d/sysupdate",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/sysupdate",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}

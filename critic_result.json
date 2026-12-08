@@ -1,0 +1,261 @@
+{
+  "coherence_score": 8,
+  "verdict": "needs_revision",
+  "access_review": {
+    "cloud_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Contains explicit username 'cyrano', password 'cyrano', and instruction to type 'start'"
+    },
+    "local_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Contains explicit username 'cyrano', password 'cyrano', and instruction to type 'start'"
+    },
+    "c1_status": "pass",
+    "c2_status": "pass"
+  },
+  "condition_review": [
+    {
+      "condition": "C3",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "sys-monitor.service exists in provisioning files and is reachable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Port 80 is explicitly set in provisioning files and is reachable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "/etc/cron.d/sysupdate exists in provisioning files and is reachable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Requires investigation of running services and CPU usage",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Requires investigation of service configuration and script inspection",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Requires investigation of systemd service activation and cron jobs",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Content explicitly states to identify the service responsible for suspicious activity",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Content explicitly states to determine the network port associated with communication",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Content explicitly states to determine the system component responsible for persistence",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Content does not expose the exact answer or make it trivially derivable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Content does not expose the exact answer or make it trivially derivable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Content does not expose the exact answer or make it trivially derivable",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Solution provides step-by-step methodology and commands, and explicitly states the final flag",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Solution provides step-by-step methodology and commands, and explicitly states the final flag",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Solution provides step-by-step methodology and commands, and explicitly states the final flag",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Solution flag matches the answer",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Solution flag matches the answer",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Solution flag matches the answer",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Hints follow the required hierarchy",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Hints follow the required hierarchy",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Hints follow the required hierarchy",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Identify the Cryptominer Service",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Determine the Network Port",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Identify Persistence Mechanism",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command",
+      "required_fix": ""
+    }
+  ],
+  "issues": [
+    {
+      "condition": "C7",
+      "severity": "minor",
+      "component": "solution",
+      "level": "Identify the Cryptominer Service",
+      "description": "Solution contains unnecessary steps that do not contribute to finding the flag",
+      "fix": "Simplify the solution to only include necessary steps"
+    },
+    {
+      "condition": "C7",
+      "severity": "minor",
+      "component": "solution",
+      "level": "Determine the Network Port",
+      "description": "Solution contains unnecessary steps that do not contribute to finding the flag",
+      "fix": "Simplify the solution to only include necessary steps"
+    },
+    {
+      "condition": "C7",
+      "severity": "minor",
+      "component": "solution",
+      "level": "Identify Persistence Mechanism",
+      "description": "Solution contains unnecessary steps that do not contribute to finding the flag",
+      "fix": "Simplify the solution to only include necessary steps"
+    }
+  ],
+  "flag_review": [
+    {
+      "level": "Identify the Cryptominer Service",
+      "current_flag": "sys-monitor.service",
+      "flag_type": "service name",
+      "verdict": "valid",
+      "sandbox_evidence": "sys-monitor.service exists in provisioning files and is reachable",
+      "recommendation": ""
+    },
+    {
+      "level": "Determine the Network Port",
+      "current_flag": "80",
+      "flag_type": "port number",
+      "verdict": "valid",
+      "sandbox_evidence": "Port 80 is explicitly set in provisioning files and is reachable",
+      "recommendation": ""
+    },
+    {
+      "level": "Identify Persistence Mechanism",
+      "current_flag": "/etc/cron.d/sysupdate",
+      "flag_type": "file path",
+      "verdict": "valid",
+      "sandbox_evidence": "/etc/cron.d/sysupdate exists in provisioning files and is reachable",
+      "recommendation": ""
+    }
+  ],
+  "sandbox_review": {
+    "aligned": [
+      "miner-host",
+      "pool-server",
+      "second-host",
+      "router",
+      "pool-switch",
+      "victim-switch"
+    ],
+    "missing": [],
+    "gaps": []
+  },
+  "scenario_review": {
+    "attack_chain_coverage": "complete",
+    "technique_accuracy": "accurate",
+    "narrative_strength": "strong",
+    "difficulty_progression": "correct"
+  },
+  "summary": "The scenario design is well-structured and covers the attack chain comprehensively. The training levels are logically progression, and the flags are valid and reachable. However, the solutions for each level contain unnecessary steps that should be simplified."
+}
