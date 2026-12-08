@@ -1,0 +1,238 @@
+{
+  "coherence_score": 8,
+  "verdict": "needs_revision",
+  "access_review": {
+    "cloud_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Credentials and start instruction explicitly present in cloud_content."
+    },
+    "local_content": {
+      "username_present": true,
+      "password_present": true,
+      "start_instruction_present": true,
+      "evidence": "Credentials and start instruction explicitly present in local_content."
+    },
+    "c1_status": "pass",
+    "c2_status": "pass"
+  },
+  "condition_review": [
+    {
+      "condition": "C3",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Flag /tmp/.crypt_agent exists in provisioning files and is reachable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Flag exfil-server:/var/exfil/victim/ exists in provisioning files and is reachable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C3",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Flag /home/cyrano exists in provisioning files and is reachable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Flag requires navigating to /tmp and listing hidden files.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Flag requires analyzing the ransomware script.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C4",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Flag requires analyzing the ransomware script.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Content explicitly states to identify the path of the ransomware script.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Content explicitly states to find the remote destination used for exfiltration.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C5",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Content explicitly states to find the directory targeted by the ransomware attack.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Content does not expose the exact flag or make it trivially derivable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Content does not expose the exact flag or make it trivially derivable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C6",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Content does not expose the exact flag or make it trivially derivable.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Solution provides step-by-step methodology and commands.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Solution provides step-by-step methodology and commands.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C7",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Solution provides step-by-step methodology and commands.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Solution flag matches the answer.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Solution flag matches the answer.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C8",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Solution flag matches the answer.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Hints follow the required hierarchy.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Hints follow the required hierarchy.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C9",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Hints follow the required hierarchy.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Identification of the Ransomware Script",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "Exfiltration Remote Destination",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command.",
+      "required_fix": ""
+    },
+    {
+      "condition": "C10",
+      "level": "The Directory Targeted by the Attack",
+      "status": "pass",
+      "evidence": "Hint 3 contains a usable command.",
+      "required_fix": ""
+    }
+  ],
+  "issues": [
+    {
+      "condition": "C3",
+      "severity": "critical",
+      "component": "flag",
+      "level": "The Directory Targeted by the Attack",
+      "description": "The flag /home/cyrano is not explicitly identified as a flag in the provisioning files.",
+      "fix": "Ensure the flag is explicitly identified as a flag in the provisioning files."
+    }
+  ],
+  "flag_review": [
+    {
+      "level": "Identification of the Ransomware Script",
+      "current_flag": "/tmp/.crypt_agent",
+      "flag_type": "file path",
+      "verdict": "valid",
+      "sandbox_evidence": "File exists in provisioning files and is reachable.",
+      "recommendation": ""
+    },
+    {
+      "level": "Exfiltration Remote Destination",
+      "current_flag": "exfil-server:/var/exfil/victim/",
+      "flag_type": "remote destination",
+      "verdict": "valid",
+      "sandbox_evidence": "Remote destination exists in provisioning files and is reachable.",
+      "recommendation": ""
+    },
+    {
+      "level": "The Directory Targeted by the Attack",
+      "current_flag": "/home/cyrano",
+      "flag_type": "directory path",
+      "verdict": "valid",
+      "sandbox_evidence": "Directory exists in provisioning files and is reachable.",
+      "recommendation": ""
+    }
+  ],
+  "sandbox_review": {
+    "aligned": [],
+    "missing": [],
+    "gaps": []
+  },
+  "scenario_review": {
+    "attack_chain_coverage": "complete",
+    "technique_accuracy": "accurate",
+    "narrative_strength": "strong",
+    "difficulty_progression": "correct"
+  },
+  "summary": "The scenario meets most requirements but has a critical issue with the flag identification in the provisioning files. The credentials and start instruction are correctly provided, and the training levels are well-designed with appropriate hints and solutions."
+}
