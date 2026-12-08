@@ -1,0 +1,213 @@
+{
+  "title": "2026-12-08_Linux_Coinminer_Investigation_f49",
+  "description": "Security monitoring has detected unusual CPU usage and network activity on a Linux host. Initial analysis suggests the presence of a cryptocurrency miner. Your task is to investigate the compromised host, identify the malicious service, and determine how it persists and communicates with external systems.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Enumerate running services and identify suspicious processes.",
+    "Investigate network communication and persistence mechanisms.",
+    "Analyze system logs and configuration files for evidence of compromise."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Scenario Overview",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual CPU usage and network activity on a Linux host. Initial analysis suggests the presence of a cryptocurrency miner. Your task is to investigate the compromised host, identify the malicious service, and determine how it persists and communicates with external systems."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "ofd.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. Connect to the miner-host:\n```bash\nssh cyrano@192.168.50.5\n```\n2. List all running processes sorted by CPU usage:\n```bash\nps aux --sort=-%cpu | head -20\n```\nThis command will show the top CPU-consuming processes. Look for any unfamiliar or suspicious processes.\n3. Check the status of the suspicious service:\n```bash\nsystemctl status ofd.service\n```\nThis command will provide details about the service, including its description, status, and the process it is running.\n4. Identify the service name:\nThe service name is `ofd.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use the `ps` command to list processes sorted by CPU usage.\n```bash\nps aux --sort=-%cpu | head -20\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Check the status of the suspicious service using `systemctl`.\n```bash\nsystemctl status <service_name>\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Look for services that are not part of the standard system services.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "ps aux --sort=-%cpu | head -20",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux --sort=-%cpu | head -20",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status ofd.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status ofd.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "80",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Check the service configuration:\n```bash\nsystemctl cat ofd.service\n```\nThis command will display the service configuration file, which includes the `ExecStart` directive specifying the script launched by the service.\n2. Inspect the script specified in the `ExecStart` directive:\n```bash\ncat /usr/local/sbin/ofd\n```\nThis script contains the port number used for communication with the pool server.\n3. Identify the port number:\nThe port number is `80`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl cat` to view the service configuration.\n```bash\nsystemctl cat ofd.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for the `ExecStart` directive in the service configuration.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Inspect the script specified in the `ExecStart` directive to find the port number.\n```bash\ncat /usr/local/sbin/ofd\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat ofd.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat ofd.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_inspection",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/sbin/ofd",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/sbin/ofd",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Check the status of the miner service:\n```bash\nsystemctl status ofd.service\n```\nThis command will show if the service is enabled and set to start at boot.\n2. Search for cron jobs that might be responsible for the service's persistence:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\nThis command will search for cron jobs in the `/etc/cron.d/` directory.\n3. Inspect the cron job file:\n```bash\ncat /etc/cron.d/sysupdate\n```\nThis file contains the cron job responsible for ensuring the miner service is running.\n4. Identify the cron job path:\nThe cron job path is `/etc/cron.d/sysupdate`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl status` to check if the service is enabled and set to start at boot.\n```bash\nsystemctl status ofd.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Search for cron jobs in the `/etc/cron.d/` directory.\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Inspect the cron job file to identify the mechanism responsible for the service's persistence.\n```bash\ncat /etc/cron.d/sysupdate\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status ofd.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status ofd.service",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_search",
+          "prereq_state": [],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_inspection",
+          "prereq_state": [],
+          "cmd": "cat /etc/cron.d/sysupdate",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/sysupdate",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
