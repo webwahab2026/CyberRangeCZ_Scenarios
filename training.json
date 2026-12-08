@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-08_Kobalos_Malware_Investigation_4e9",
+  "description": "Investigate a compromised system to identify and mitigate the Kobalos malware.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of nmap",
+    "Usage of metasploit",
+    "Password cracking techniques"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "The Kobalos malware is a complex, multiplatform backdoor that targets high-performance computing (HPC) clusters and other high-profile systems. It is known to grant remote access to the file system, spawn terminal sessions, and proxy connections to other infected servers. Kobalos also includes a credential stealer component that captures SSH credentials. In this scenario, you will investigate a compromised system to identify and mitigate the Kobalos malware."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "You have SSH access to the `target` host with the following credentials:\n- Username: cyrano\n- Password: cyrano\n\nYou can use the following command to access the `target` host:\n```bash\nssh cyrano@192.168.50.5\n```\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "You have SSH access to the `target` host with the following credentials:\n- Username: cyrano\n- Password: cyrano\n\nYou can use the following command to access the `target` host:\n```bash\nssh cyrano@192.168.50.5\n```\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "lab-checkin.timer",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. SSH into the `target` host using the provided credentials.\n2. List all services to identify the suspicious one:\n```bash\nsystemctl list-units --type=service --all\n```\n3. Look for any unfamiliar or suspicious service names. Pay attention to services with unusual descriptions or those that are not part of the standard system services.\n4. The suspicious service is `lab-checkin.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for services with unusual names or descriptions.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The suspicious service is related to periodic check-ins.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "7070",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Investigate the suspicious service identified in the previous task:\n```bash\nsystemctl cat lab-checkin.timer\n```\n2. Check the status of the service to see its configuration and recent activity:\n```bash\nsystemctl status lab-checkin.timer\n```\n3. Look for the port number in the service configuration. The port number is specified in the `ExecStart` line.\n4. The network port associated with this communication is `7070`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat lab-checkin.timer` to view the service configuration.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for the port number in the `ExecStart` line.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The port number is used for unauthorized communication.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "determine_network_port",
+          "prereq_state": [],
+          "cmd": "systemctl cat lab-checkin.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat lab-checkin.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Scheduling Component",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "lab-checkin.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that the suspicious data collection service automatically resumes after the system starts and continues to execute periodically. Determine which system component is responsible for scheduling this activity.",
+      "solution": "1. List all timers to identify the one responsible for scheduling the suspicious service:\n```bash\nsystemctl list-timers --all\n```\n2. Investigate the timer associated with the suspicious service:\n```bash\nsystemctl cat lab-checkin.timer\n```\n3. Check the status of the timer to see its configuration and recent activity:\n```bash\nsystemctl status lab-checkin.timer\n```\n4. The timer responsible for scheduling this activity is `lab-checkin.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all timers.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Look for the timer associated with the suspicious service.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The timer is responsible for scheduling the periodic execution of the service.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_scheduling_component",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
