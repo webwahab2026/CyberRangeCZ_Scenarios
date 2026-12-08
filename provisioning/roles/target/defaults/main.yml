@@ -1,0 +1,15 @@
+---
+username: cyrano
+password: cyrano
+hosts_entries:
+- {ip: "192.168.50.5", name: "target"}
+- {ip: "192.168.40.5", name: "c2-server"}
+- {ip: "192.168.50.6", name: "next-target"}
+files_to_copy: []
+files_to_create:
+- name: vmsrc
+  content: "vmsrc\n"
+- name: fb11c6caa4ea844942fe97f46d7eb42bc76911ab
+  content: "fb11c6caa4ea844942fe97f46d7eb42bc76911ab\n"
+packages_to_install:
+- openssh-server
