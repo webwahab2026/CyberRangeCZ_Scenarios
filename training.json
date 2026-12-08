@@ -1,0 +1,229 @@
+{
+  "title": "2026-12-08_Cryptocurrency_Miner_Investigation_159",
+  "description": "Security monitoring has detected unusual CPU usage and network activity on the miner-host system. Your task is to investigate the compromised host, identify the cryptocurrency mining activity, and determine how it was deployed and maintained. This scenario focuses on discovering the miner service, its communication with the pool server, and its persistence mechanism.",
+  "prerequisites": [
+    "Basic knowledge of Linux commands and system administration.",
+    "Familiarity with cryptocurrency mining concepts."
+  ],
+  "outcomes": [
+    "Enumerate running services and identify suspicious activities.",
+    "Investigate network communication to determine the pool server connection.",
+    "Analyze persistence mechanisms to understand how the miner service is maintained."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "Security monitoring has detected unusual CPU usage and network activity on the miner-host system. Your task is to investigate the compromised host, identify the cryptocurrency mining activity, and determine how it was deployed and maintained. This scenario focuses on discovering the miner service, its communication with the pool server, and its persistence mechanism."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: miner-host\nUsername: cyrano\nPassword: cyrano\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "xmrig.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual CPU-intensive and network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. Connect to the miner-host using SSH:\n```bash\nssh cyrano@miner-host\n```\n2. List all running services:\n```bash\nsystemctl list-units --type=service --all\n```\n3. Identify the service with high CPU usage by sorting processes by CPU usage:\n```bash\nps aux --sort=-%cpu | head -20\n```\n4. Check the status of the identified service:\n```bash\nsystemctl status xmrig.service\n```\n5. The service responsible for the suspicious activity is `xmrig.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Start by listing all running services to identify any unusual or unfamiliar services.\n```bash\nsystemctl list-units --type=service --all\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Use the `ps` command to sort processes by CPU usage and identify the process consuming the most resources.\n```bash\nps aux --sort=-%cpu | head -20\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Check the status of the identified service to confirm its details and behavior.\n```bash\nsystemctl status xmrig.service\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_identification",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "process_sorting",
+          "prereq_state": [],
+          "cmd": "ps aux --sort=-%cpu | head -20",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps aux --sort=-%cpu | head -20",
+          "optional": false
+        },
+        {
+          "state_name": "service_status",
+          "prereq_state": [],
+          "cmd": "systemctl status xmrig.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status xmrig.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "3333",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. Connect to the miner-host using SSH:\n```bash\nssh cyrano@miner-host\n```\n2. Check the configuration of the `xmrig.service`:\n```bash\nsystemctl cat xmrig.service\n```\n3. Identify the script launched by the service in the `ExecStart` field.\n4. Navigate to the script path identified in the previous step:\n```bash\ncd /usr/local/sbin/\n```\n5. Read the script to find the port number:\n```bash\ncat xmrig\n```\n6. The port number used for communication is `3333`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use the `systemctl cat` command to inspect the configuration of the `xmrig.service`.\n```bash\nsystemctl cat xmrig.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Identify the script launched by the service and navigate to its location.\n```bash\ncd /usr/local/sbin/\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Read the script to find the port number used for communication.\n```bash\ncat xmrig\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_configuration",
+          "prereq_state": [],
+          "cmd": "systemctl cat xmrig.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat xmrig.service",
+          "optional": false
+        },
+        {
+          "state_name": "script_navigation",
+          "prereq_state": [],
+          "cmd": "cd /usr/local/sbin/",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cd /usr/local/sbin/",
+          "optional": false
+        },
+        {
+          "state_name": "port_identification",
+          "prereq_state": [],
+          "cmd": "cat xmrig",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat xmrig",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/etc/cron.d/sysupdate",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that a mechanism keeps the miner service running across reboots and process termination. Determine which system component is responsible for this activity.",
+      "solution": "1. Connect to the miner-host using SSH:\n```bash\nssh cyrano@miner-host\n```\n2. Check the status of the `xmrig.service`:\n```bash\nsystemctl status xmrig.service\n```\n3. Note the restart policy and other relevant details.\n4. List all cron jobs:\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```\n5. Identify the cron job responsible for the miner service persistence:\n```bash\ncat /etc/cron.d/sysupdate\n```\n6. The cron job responsible for the miner service persistence is `/etc/cron.d/sysupdate`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use the `systemctl status` command to check the status of the `xmrig.service` and identify any restart policies.\n```bash\nsystemctl status xmrig.service\n```",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "List all cron jobs to identify any suspicious or unfamiliar entries.\n```bash\ngrep -Rni . /etc/cron.d/ 2>/dev/null\n```",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Read the identified cron job to confirm its role in maintaining the miner service.\n```bash\ncat /etc/cron.d/sysupdate\n```",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "service_status_check",
+          "prereq_state": [],
+          "cmd": "systemctl status xmrig.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status xmrig.service",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_listing",
+          "prereq_state": [],
+          "cmd": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -Rni . /etc/cron.d/ 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "cron_job_identification",
+          "prereq_state": [],
+          "cmd": "cat /etc/cron.d/sysupdate",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /etc/cron.d/sysupdate",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
