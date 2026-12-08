@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-08_Linux_Remaiten_Botnet_Investigation_67d",
+  "description": "Investigate a compromised network where Linux/Remaiten has been detected. Identify the malicious services, their communication patterns, and persistence mechanisms to understand the extent of the infection and plan for remediation.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of nmap",
+    "Usage of metasploit",
+    "Password cracking techniques"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "The Linux/Remaiten botnet is a sophisticated malware family that targets routers and IoT devices. It combines capabilities of Tsunami (Kaiten) and Gafgyt, with improvements and new features. The botnet uses telnet scanning to infect new victims and carries downloader executables for common architectures in embedded Linux devices. It is known for its command-and-control (C2) capabilities, lateral movement, and persistence mechanisms.\n\nYour task is to investigate a compromised network where Linux/Remaiten has been detected. You will need to identify the malicious services, their communication patterns, and persistence mechanisms to understand the extent of the infection and plan for remediation."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: bot1\nUsername: cyrano\nPassword: cyrano\n\nUse SSH to connect to the entry host. Once connected, type the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: bot1\nUsername: cyrano\nPassword: cyrano\n\nUse SSH to connect to the entry host. Once connected, type the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify the Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bot-beacon.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for sending beacon periodically to the C2 Server.",
+      "solution": "To identify the suspicious service, follow these steps:\n\n1. List all systemd services to identify suspicious ones.\n```bash\nsystemctl list-units --type=service --all\n```\n2. Check the status of all services to find any unusual or unfamiliar services.\n```bash\nsystemctl list-units --type=service --state=running\n```\n3. Look for services with unusual names or descriptions that might indicate malicious activity.\n```bash\nsystemctl list-units --type=service --state=inactive\n```\n4. Identify the service named `bot-beacon.service` as the suspicious service responsible for beaconing to the C2 server.\n```bash\nsystemctl status bot-beacon.service\n```",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-units --type=service --all` to list all services and look for any unusual or unfamiliar names.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of all running services using `systemctl list-units --type=service --state=running` to identify any suspicious services.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The suspicious service is named `bot-beacon.service`. Use `systemctl status bot-beacon.service` to verify its status and behavior.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_service",
+          "prereq_state": [],
+          "cmd": "systemctl status bot-beacon.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status bot-beacon.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine the Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "443",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "To determine the network port, follow these steps:\n\n1. Inspect the service configuration to find the network port used for communication.\n```bash\nsystemctl cat bot-beacon.service\n```\n2. Check the ExecStart line in the service configuration to identify the script responsible for the communication.\n```bash\nsystemctl show bot-beacon.service -p ExecStart\n```\n3. Examine the script specified in the ExecStart line to find the network port.\n```bash\ncat /usr/local/lib/.botcache/beacon.sh\n```\n4. Identify the network port `443` used for communication with the C2 server.\n```bash\ngrep -E \"nc -w 5 [^ ]+ [0-9]+\" /usr/local/lib/.botcache/beacon.sh\n```",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl cat bot-beacon.service` to inspect the service configuration and identify the script responsible for communication.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the ExecStart line in the service configuration using `systemctl show bot-beacon.service -p ExecStart` to find the script path.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Examine the script specified in the ExecStart line using `cat /usr/local/lib/.botcache/beacon.sh` to find the network port used for communication.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "determine_port",
+          "prereq_state": [],
+          "cmd": "grep -E \"nc -w 5 [^ ]+ [0-9]+\" /usr/local/lib/.botcache/beacon.sh",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -E \"nc -w 5 [^ ]+ [0-9]+\" /usr/local/lib/.botcache/beacon.sh",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Scheduling Component",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "bot-beacon.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that the C2 beacon service automatically resumes after the system starts and continues to execute periodically. Determine which system component is responsible for scheduling this activity.",
+      "solution": "To identify the scheduling component, follow these steps:\n\n1. List all systemd timers to identify the one responsible for scheduling the beacon service.\n```bash\nsystemctl list-timers --all\n```\n2. Check the status of the timer to understand its scheduling behavior.\n```bash\nsystemctl status bot-beacon.timer\n```\n3. Inspect the timer configuration to confirm its association with the beacon service.\n```bash\nsystemctl cat bot-beacon.timer\n```\n4. Identify the timer named `bot-beacon.timer` as the component responsible for scheduling the beacon service.\n```bash\nsystemctl show bot-beacon.timer -p Unit\n```",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `systemctl list-timers --all` to list all systemd timers and look for the one associated with the beacon service.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Check the status of the timer using `systemctl status bot-beacon.timer` to understand its scheduling behavior.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Inspect the timer configuration using `systemctl cat bot-beacon.timer` to confirm its association with the beacon service. The timer name is `bot-beacon.timer`.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_timer",
+          "prereq_state": [],
+          "cmd": "systemctl show bot-beacon.timer -p Unit",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl show bot-beacon.timer -p Unit",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
