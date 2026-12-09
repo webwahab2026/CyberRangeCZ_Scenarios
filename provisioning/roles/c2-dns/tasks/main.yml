@@ -1,0 +1,22 @@
+---
+- name: Install dnsmasq (C2 DNS responder)
+  apt:
+    name: dnsmasq
+    state: present
+  when: ansible_os_family == 'Debian'
+
+- name: Configure dnsmasq to answer the C2 zone
+  copy:
+    dest: /etc/dnsmasq.d/c2-zone.conf
+    mode: "0644"
+    content: |
+      # resolve any subdomain of the C2 zone to the C2 host
+      address=/mozilla-plugins.com/192.168.40.5
+      log-queries
+      log-facility=/var/log/c2-dns.log
+
+- name: Enable and start dnsmasq
+  systemd:
+    name: dnsmasq
+    enabled: yes
+    state: started
