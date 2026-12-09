@@ -1,0 +1,233 @@
+{
+  "title": "2026-12-09_BRICKSTORM_Backdoor_Investigation_074",
+  "description": "You are an incident responder tasked with investigating a compromised Linux host that has been infected with the BRICKSTORM Backdoor. This sophisticated malware uses SOCKS proxying, multi-layered web service communication, and varied command execution to obscure its activities. Your mission is to identify and analyze the malicious activities, understand the backdoor's behavior, and gather evidence for further investigation.",
+  "prerequisites": [
+    "Basic knowledge of Linux commands and system administration.",
+    "Familiarity with systemd and network services.",
+    "Understanding of basic incident response procedures."
+  ],
+  "outcomes": [
+    "Identify suspicious services and their associated ports.",
+    "Analyze systemd timers and services for persistence mechanisms.",
+    "Investigate lateral movement activities and file transfers.",
+    "Correlate network connections with suspicious activities."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised Linux host that has been infected with the BRICKSTORM Backdoor. This sophisticated malware uses SOCKS proxying, multi-layered web service communication, and varied command execution to obscure its activities. Your mission is to identify and analyze the malicious activities, understand the backdoor's behavior, and gather evidence for further investigation."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: target\nUsername: cyrano\nPassword: cyrano\n\nEnter the word 'start' to proceed to the next level.",
+      "local_content": "To access the sandbox environment, use the following credentials:\n\nEntry Host: target\nUsername: cyrano\nPassword: cyrano\n\nEnter the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Identify Suspicious Service",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "vami.service",
+      "answer_variable_name": null,
+      "content": "Security monitoring has detected an unusual network-facing component on the compromised host. Investigate the running services and identify the service responsible for the suspicious activity.",
+      "solution": "1. List all services:\n```bash\nsystemctl list-units --type=service --all\n```\nThis command will list all services, including inactive ones. Look for any unfamiliar or suspicious service names.\n\n2. Check the status of the suspicious service:\n```bash\nsystemctl status vami.service\n```\nThis command will provide detailed information about the service, including its description, execution command, and status.\n\n3. Inspect the service configuration:\n```bash\nsystemctl cat vami.service\n```\nThis command will display the service unit file, which contains the configuration details, including the ExecStart command that launches the service.\n\n4. Identify the suspicious service:\nFrom the service configuration, note the service name responsible for the suspicious activity. In this case, the service name is `vami.service`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-units --type=service --all` to list all services and look for any unfamiliar or suspicious service names.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Use `systemctl status <service>` to check the status of a suspicious service and gather more information.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Use `systemctl cat <service>` to inspect the service configuration and identify the service name responsible for the suspicious activity.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "identify_suspicious_service",
+          "prereq_state": [],
+          "cmd": "systemctl list-units --type=service --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-units --type=service --all",
+          "optional": false
+        },
+        {
+          "state_name": "check_service_status",
+          "prereq_state": [
+            "identify_suspicious_service"
+          ],
+          "cmd": "systemctl status vami.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status vami.service",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_service_configuration",
+          "prereq_state": [
+            "check_service_status"
+          ],
+          "cmd": "systemctl cat vami.service",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat vami.service",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Network Port",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "443",
+      "answer_variable_name": null,
+      "content": "An unfamiliar network service appears to be involved in unauthorized communication with an external system. Investigate the service and determine the network port associated with this communication.",
+      "solution": "1. List all listening ports:\n```bash\nss -tulnp\n```\nThis command will list all listening ports and the associated processes. Look for any unfamiliar or suspicious ports.\n\n2. Identify the port used by the suspicious service:\nFrom the output of the previous command, note the port number associated with the suspicious service. In this case, the port number is `443`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `ss -tulnp` to list all listening ports and identify any unfamiliar or suspicious ports.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Look for the port number associated with the suspicious service in the output of the previous command.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "The port number is likely to be a common port used for secure communication, such as 443.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "list_listening_ports",
+          "prereq_state": [],
+          "cmd": "ss -tulnp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -tulnp",
+          "optional": false
+        },
+        {
+          "state_name": "identify_port",
+          "prereq_state": [
+            "list_listening_ports"
+          ],
+          "cmd": "grep 'vami.service'",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep 'vami.service'",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify Suspicious Timer",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "lab-checkin.timer",
+      "answer_variable_name": null,
+      "content": "Investigators suspect that the suspicious data collection service, identified previously, automatically resumes after the system starts and continues to execute periodically. Determine which system component is responsible for scheduling this activity.",
+      "solution": "1. List all timers:\n```bash\nsystemctl list-timers --all\n```\nThis command will list all timers, including inactive ones. Look for any unfamiliar or suspicious timer names.\n\n2. Check the status of the suspicious timer:\n```bash\nsystemctl status lab-checkin.timer\n```\nThis command will provide detailed information about the timer, including its description, execution command, and status.\n\n3. Inspect the timer configuration:\n```bash\nsystemctl cat lab-checkin.timer\n```\nThis command will display the timer unit file, which contains the configuration details, including the OnCalendar directive that specifies the schedule.\n\n4. Identify the suspicious timer:\nFrom the timer configuration, note the timer name responsible for scheduling the suspicious activity. In this case, the timer name is `lab-checkin.timer`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Hint 1",
+          "content": "Use `systemctl list-timers --all` to list all timers and look for any unfamiliar or suspicious timer names.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Hint 2",
+          "content": "Use `systemctl status <timer>` to check the status of a suspicious timer and gather more information.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Hint 3",
+          "content": "Use `systemctl cat <timer>` to inspect the timer configuration and identify the timer name responsible for scheduling the suspicious activity.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "list_timers",
+          "prereq_state": [],
+          "cmd": "systemctl list-timers --all",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl list-timers --all",
+          "optional": false
+        },
+        {
+          "state_name": "check_timer_status",
+          "prereq_state": [
+            "list_timers"
+          ],
+          "cmd": "systemctl status lab-checkin.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl status lab-checkin.timer",
+          "optional": false
+        },
+        {
+          "state_name": "inspect_timer_configuration",
+          "prereq_state": [
+            "check_timer_status"
+          ],
+          "cmd": "systemctl cat lab-checkin.timer",
+          "cmd_type": "bash-command",
+          "cmd_regex": "systemctl cat lab-checkin.timer",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
