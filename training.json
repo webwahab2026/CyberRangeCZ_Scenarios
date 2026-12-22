@@ -1,0 +1,246 @@
+{
+  "title": "2026-12-22_Sofacy_Fysbis_Backdoor_Investigation_1b4",
+  "description": "You are an incident responder tasked with investigating a compromised Linux host that exhibits suspicious DNS activity. The host appears to be infected with the Sofacy Fysbis backdoor, a modular Linux trojan/backdoor. Your goal is to investigate the host, identify the malicious components, and understand the attack vector.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Investigate suspicious DNS activity.",
+    "Identify and analyze malicious scripts.",
+    "Discover persistence mechanisms.",
+    "Locate and analyze planted credentials for lateral movement."
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "You are an incident responder tasked with investigating a compromised Linux host that exhibits suspicious DNS activity. The host appears to be infected with the Sofacy Fysbis backdoor, a modular Linux trojan/backdoor. Your goal is to investigate the host, identify the malicious components, and understand the attack vector.\n\nSSH access to the target host:\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "SSH access to the target host.\n\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level.",
+      "local_content": "SSH access to the target host.\n\nHostname: target\nUsername: cyrano\nPassword: cyrano\n\nType 'start' to proceed to the next level."
+    },
+    {
+      "title": "Investigate Suspicious DNS Activity",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "mozilla-plugins.com",
+      "answer_variable_name": null,
+      "content": "Security monitoring reports repeated name-resolution traffic toward an unfamiliar domain. Investigate the host's DNS activity and identify the domain being queried.",
+      "solution": "1. **Check Running Processes:**\n   ```bash\n   ps auxww\n   ```\n   Look for any suspicious processes, particularly those related to DNS queries.\n\n2. **Inspect Network Connections:**\n   ```bash\n   ss -unp\n   ```\n   Identify any unusual network connections, especially those involving DNS (port 53).\n\n3. **Capture DNS Traffic:**\n   ```bash\n   sudo tcpdump -nn -i any port 53\n   ```\n   Monitor DNS traffic to observe the domain being queried.\n\n4. **Analyze DNS Logs:**\n   ```bash\n   journalctl -u dnsmasq\n   ```\n   Review DNS logs for repeated queries to an unfamiliar domain.\n\n5. **Identify the C2 Domain:**\n   From the DNS traffic and logs, you should observe repeated queries to a subdomain of `mozilla-plugins.com`. The exact domain being queried is `DATA.mozilla-plugins.com`, where `DATA` is a base64-encoded string.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Check Running Processes",
+          "content": "```bash\nps auxww | grep dns\n```\nLook for any processes related to DNS queries.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Inspect Network Connections",
+          "content": "```bash\nss -unp | grep 53\n```\nIdentify any unusual network connections involving DNS (port 53).",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Capture DNS Traffic",
+          "content": "```bash\nsudo tcpdump -nn -i any port 53 -c 10\n```\nMonitor DNS traffic to observe the domain being queried.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ps auxww",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps auxww",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ss -unp",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ss -unp",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "sudo tcpdump -nn -i any port 53",
+          "cmd_type": "bash-command",
+          "cmd_regex": "sudo tcpdump -nn -i any port 53",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "journalctl -u dnsmasq",
+          "cmd_type": "bash-command",
+          "cmd_regex": "journalctl -u dnsmasq",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Malicious Script",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/usr/local/bin/.dns-sync",
+      "answer_variable_name": null,
+      "content": "A background process is generating the suspicious DNS traffic. Identify the full path of the script responsible.",
+      "solution": "1. **Check Running Processes:**\n   ```bash\n   ps auxww\n   ```\n   Look for any suspicious processes, particularly those related to DNS queries.\n\n2. **Identify the Process ID (PID):**\n   ```bash\n   ls -la /var/run/ | grep sync\n   ```\n   Identify the PID file associated with the suspicious process.\n\n3. **Find the Script Path:**\n   ```bash\n   find /usr/local -name '.*' 2>/dev/null\n   ```\n   Search for hidden dotfiles in the `/usr/local` directory.\n\n4. **Inspect the Script:**\n   ```bash\n   cat /usr/local/bin/.dns-sync\n   ```\n   Review the script to confirm it is responsible for the DNS-tunnel behavior.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Check Running Processes",
+          "content": "```bash\nps auxww | grep sync\n```\nLook for any processes related to the suspicious DNS traffic.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Identify the Process ID (PID)",
+          "content": "```bash\nls -la /var/run/ | grep dns-sync\n```\nIdentify the PID file associated with the suspicious process.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Find the Script Path",
+          "content": "```bash\nfind /usr/local -name '.*sync*' 2>/dev/null\n```\nSearch for hidden dotfiles related to the suspicious process.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ps auxww",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ps auxww",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "ls -la /var/run/ | grep sync",
+          "cmd_type": "bash-command",
+          "cmd_regex": "ls -la /var/run/ | grep sync",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "find /usr/local -name '.*' 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "find /usr/local -name '.*' 2>/dev/null",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "cat /usr/local/bin/.dns-sync",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /usr/local/bin/.dns-sync",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/home/cyrano/.bashrc",
+      "answer_variable_name": null,
+      "content": "Investigators suspect the beacon restarts whenever the user logs in. Determine which component is responsible for relaunching it.",
+      "solution": "1. **Inspect the User's .bashrc File:**\n   ```bash\n   cat /home/cyrano/.bashrc\n   ```\n   Review the `.bashrc` file for any suspicious entries.\n\n2. **Search for Autostart Blocks:**\n   ```bash\n   grep -n autostart /home/cyrano/.bashrc\n   ```\n   Identify any blocks related to autostarting the beacon script.\n\n3. **Analyze the Autostart Block:**\n   ```bash\n   cat /home/cyrano/.bashrc\n   ```\n   Review the autostart block to confirm it relaunches the beacon script on login.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "Inspect the User's .bashrc File",
+          "content": "```bash\ncat /home/cyrano/.bashrc | grep -i autostart\n```\nLook for any suspicious entries related to autostarting the beacon script.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Search for Autostart Blocks",
+          "content": "```bash\ngrep -n autostart /home/cyrano/.bashrc\n```\nIdentify any blocks related to autostarting the beacon script.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Analyze the Autostart Block",
+          "content": "```bash\ncat /home/cyrano/.bashrc | grep -A 5 -B 5 autostart\n```\nReview the autostart block to confirm it relaunches the beacon script on login.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "cat /home/cyrano/.bashrc",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/.bashrc",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "grep -n autostart /home/cyrano/.bashrc",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -n autostart /home/cyrano/.bashrc",
+          "optional": false
+        },
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "cat /home/cyrano/.bashrc",
+          "cmd_type": "bash-command",
+          "cmd_regex": "cat /home/cyrano/.bashrc",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 30,
+  "variant_sandboxes": false
+}
