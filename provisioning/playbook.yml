@@ -1,0 +1,45 @@
+---
+- name: disable qxl
+  hosts:
+    - routers
+    - hosts
+  gather_facts: yes
+  become: yes
+  tasks:
+    - include_role:
+        name: disable-qxl
+      when: ansible_os_family == 'Debian'
+
+- name: set up user access (cyrano)
+  hosts: hosts
+  become: yes
+  roles:
+    - name: user-access
+      user_access_username: cyrano
+      user_access_password: cyrano
+      user_access_sudo: True
+
+- name: set up C2 DNS responder
+  hosts: c2-server
+  become: yes
+  roles:
+    - role: c2-dns
+
+- name: deploy dns-tunnel backdoor (.bashrc persistence + stolen creds)
+  hosts: target
+  become: yes
+  roles:
+    - role: dns-tunnel-backdoor
+
+- name: prepare lateral target
+  hosts: next-target
+  become: yes
+  roles:
+    - role: lateral-target
+
+- name: set up command logging
+  hosts: hosts
+  become: yes
+  roles:
+    - role: sandbox-logging
+      slf_destination_port: '{% if hostvars["man"] is defined -%} 514 {%- else -%} 515 {%- endif %}'
