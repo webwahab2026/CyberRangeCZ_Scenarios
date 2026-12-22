@@ -1,0 +1,181 @@
+{
+  "title": "2026-12-22_Sofacy_Fysbis_Backdoor_Investigation_ed6",
+  "description": "Investigate the compromised host, identify the backdoor components, and contain the threat.",
+  "prerequisites": [
+    "Basic knowledge of Unix/Linux",
+    "Basic networking knowledge"
+  ],
+  "outcomes": [
+    "Usage of nmap",
+    "Usage of metasploit",
+    "Password cracking techniques"
+  ],
+  "state": "UNRELEASED",
+  "show_stepper_bar": true,
+  "levels": [
+    {
+      "title": "Introduction",
+      "level_type": "INFO_LEVEL",
+      "order": 0,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "content": "The Sofacy group has been detected compromising Linux systems using the Fysbis backdoor. This modular trojan implements plug-in and controller modules as distinct classes, with both 32-bit and 64-bit versions of Executable and Linking Format (ELF) binaries. Fysbis can install itself on a victim system with or without root privileges. The backdoor is known to use DNS tunneling for command and control (C2) communication and can exfiltrate data.\n\nYour task is to investigate the compromised host, identify the backdoor components, and contain the threat."
+    },
+    {
+      "title": "Get Access",
+      "level_type": "ACCESS_LEVEL",
+      "order": 1,
+      "estimated_duration": 0,
+      "minimal_possible_solve_time": null,
+      "passkey": "start",
+      "cloud_content": "Entry Host: target (IP: 192.168.50.5)\nUsername: cyrano\nPassword: cyrano\nAccess Method: SSH\n\nType the word 'start' to proceed to the next level.",
+      "local_content": "Entry Host: target (IP: 192.168.50.5)\nUsername: cyrano\nPassword: cyrano\nAccess Method: SSH\n\nType the word 'start' to proceed to the next level."
+    },
+    {
+      "title": "Investigate DNS Activity",
+      "level_type": "TRAINING_LEVEL",
+      "order": 2,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "mozilla-plugins.com",
+      "answer_variable_name": null,
+      "content": "Security monitoring reports repeated name-resolution traffic toward an unfamiliar domain. Investigate the host's DNS activity and identify the domain being queried. Submit the domain name as your answer.",
+      "solution": "1. Connect to the target host using SSH:\n```bash\nssh cyrano@192.168.50.5\n```\n2. Check the running processes to identify any suspicious activities:\n```bash\nps auxww\n```\n3. Look for any unusual DNS queries using tcpdump:\n```bash\nsudo tcpdump -nn -i any port 53\n```\n4. Observe the DNS queries and identify the domain being queried. The domain being queried is `mozilla-plugins.com`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `ps auxww` to check running processes and look for any suspicious activities.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `sudo tcpdump -nn -i any port 53` to monitor DNS traffic and identify the domain being queried.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "Look for repeated queries to a specific domain in the DNS traffic.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "sudo tcpdump -nn -i any port 53",
+          "cmd_type": "bash-command",
+          "cmd_regex": "sudo tcpdump -nn -i any port 53",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Identify the Backdoor Script",
+      "level_type": "TRAINING_LEVEL",
+      "order": 3,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/usr/local/bin/.dns-sync",
+      "answer_variable_name": null,
+      "content": "A background process is generating the suspicious DNS traffic. Identify the full path of the script responsible. Submit the file path as your answer.",
+      "solution": "1. From the previous task, identify the process responsible for the DNS traffic. Look for a process with a PID file in `/var/run/`.\n2. Use the PID to find the full path of the script:\n```bash\nls -la /var/run/ | grep sync\n```\n3. Search for hidden files in the `/usr/local` directory:\n```bash\nfind /usr/local -name '.*' 2>/dev/null\n```\n4. The script responsible for the DNS traffic is located at `/usr/local/bin/.dns-sync`.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `ls -la /var/run/ | grep sync` to find the PID file associated with the suspicious process.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `find /usr/local -name '.*' 2>/dev/null` to search for hidden files in the `/usr/local` directory.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The script responsible for the DNS traffic is a hidden dotfile in the `/usr/local/bin` directory.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "find /usr/local -name '.*' 2>/dev/null",
+          "cmd_type": "bash-command",
+          "cmd_regex": "find /usr/local -name '.*' 2>/dev/null",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    },
+    {
+      "title": "Determine Persistence Mechanism",
+      "level_type": "TRAINING_LEVEL",
+      "order": 4,
+      "estimated_duration": 10,
+      "minimal_possible_solve_time": null,
+      "answer": "/home/cyrano/.bashrc",
+      "answer_variable_name": null,
+      "content": "Investigators suspect the beacon restarts whenever the user logs in. Determine which component is responsible for relaunching it. Submit the file path as your answer.",
+      "solution": "1. Inspect the user's `.bashrc` file for any autostart blocks:\n```bash\ncat /home/cyrano/.bashrc\n```\n2. Look for any references to the beacon script or autostart mechanisms:\n```bash\ngrep -n autostart /home/cyrano/.bashrc\n```\n3. The component responsible for relaunching the beacon is the `.bashrc` file, which contains an autostart block for the beacon script.",
+      "solution_penalized": true,
+      "hints": [
+        {
+          "title": "First hint title",
+          "content": "Use `cat /home/cyrano/.bashrc` to inspect the user's `.bashrc` file.",
+          "hint_penalty": 0,
+          "order": 0
+        },
+        {
+          "title": "Second hint title",
+          "content": "Use `grep -n autostart /home/cyrano/.bashrc` to look for any autostart blocks in the `.bashrc` file.",
+          "hint_penalty": 1,
+          "order": 1
+        },
+        {
+          "title": "Third hint title",
+          "content": "The component responsible for relaunching the beacon is the `.bashrc` file with an autostart block.",
+          "hint_penalty": 2,
+          "order": 2
+        }
+      ],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "max_score": 10,
+      "variant_answers": false,
+      "reference_solution": [
+        {
+          "state_name": "state_identifier",
+          "prereq_state": [],
+          "cmd": "grep -n autostart /home/cyrano/.bashrc",
+          "cmd_type": "bash-command",
+          "cmd_regex": "grep -n autostart /home/cyrano/.bashrc",
+          "optional": false
+        }
+      ],
+      "expected_commands": [],
+      "commands_required": false
+    }
+  ],
+  "estimated_duration": 60,
+  "variant_sandboxes": false
+}
